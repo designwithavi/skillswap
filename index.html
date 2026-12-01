@@ -27,7 +27,25 @@ body { touch-action: manipulation; }
   .onb-step { padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
   .banner { top: calc(var(--sb) + 4px); }
 }
+/* Home-screen app on iPhone: iOS sizes 100% as the screen minus the status bar but draws from the very top,
+   which shifted the app up and left an empty strip at the bottom. Pin the app to the whole physical screen. */
+html.standalone, html.standalone body { height: 100%; overflow: hidden; }
+html.standalone .stage { position: fixed; top: 0; left: 0; right: 0; bottom: auto; height: max(100vh, var(--app-h, 0px)); }
+@media (display-mode: standalone) {
+  html .stage { position: fixed; top: 0; left: 0; right: 0; bottom: auto; height: max(100vh, var(--app-h, 0px)); }
+}
 </style>
+<script>
+(function () {
+  var root = document.documentElement;
+  var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (standalone) root.classList.add('standalone');
+  function fit() { root.style.setProperty('--app-h', Math.max(window.innerHeight, root.clientHeight, (window.screen && standalone && window.innerWidth < window.innerHeight) ? window.screen.height : 0) + 'px'); }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+})();
+</script>
 <title>SkillSwap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
