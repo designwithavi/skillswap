@@ -1,5 +1,5 @@
 // Offline cache for the SkillSwap app. Bump CACHE when files change.
-const CACHE = 'skillswap-v1';
+const CACHE = 'skillswap-v2';
 const ASSETS = [
   "./",
   "./index.html",

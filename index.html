@@ -725,6 +725,65 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; bo
 /* Safari: keep each photo inside its own layer and lift ribbons above it */
 .art { isolation: isolate; z-index: 0; }
 .ribbon { z-index: 5; transform: translateZ(0); -webkit-transform: translateZ(0); }
+
+/* ---------- Micro-interactions ---------- */
+/* press: dip fast, spring back */
+.btn, .chip, .circ, .stepper button, .avatar, .nav-btn, .ctx-item, .send, .tour button, .search-cancel, .rstars button { transition: transform .45s cubic-bezier(.34,1.56,.64,1), background-color .2s, color .2s, opacity .2s, box-shadow .2s; }
+.btn:active, .chip:active, .circ:active, .stepper button:active, .avatar:active, .send:active, .tour button:active, .rstars button:active { transform: scale(.94); opacity: 1; transition-duration: .1s; }
+.tab:active .ic { transform: scale(.86); }
+.tab .ic { transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+.chip.just { animation: pop2 .35s cubic-bezier(.3,1.6,.5,1); }
+/* switch: the knob stretches while held */
+.switch::after { transition: transform .3s cubic-bezier(.32,.72,0,1), width .2s ease; }
+.row:active .switch::after, .switch:active::after { width: 33px; }
+.row:active .switch[aria-checked="true"]::after { transform: translateX(14px); }
+/* segmented control: the highlight slides */
+.seg { position: relative; isolation: isolate; }
+.seg::before { content: ""; position: absolute; z-index: -1; top: 2px; bottom: 2px; left: calc(2px + var(--i, 0) * (100% - 4px) / var(--n, 2)); width: calc((100% - 4px) / var(--n, 2)); border-radius: 16px; background: var(--surface); box-shadow: 0 2px 6px rgba(32,38,56,.12); transition: left .42s cubic-bezier(.34,1.3,.5,1); }
+.seg button[aria-pressed="true"] { background: none; box-shadow: none; }
+/* search: Cancel slides in while searching */
+.search-row { display: flex; align-items: center; margin: 0 16px; }
+.search-row .search { flex: 1; margin: 0; }
+.search-cancel { max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; white-space: nowrap; color: var(--tint); font-size: 17px; transition: max-width .35s cubic-bezier(.32,.72,0,1), margin .35s cubic-bezier(.32,.72,0,1), opacity .2s; }
+.search-row.active .search-cancel { max-width: 80px; margin-left: 12px; opacity: 1; }
+/* numbers roll in the direction they changed */
+.val, .num { display: inline-block; }
+.roll-up { animation: rollUp .32s cubic-bezier(.2,.8,.2,1); }
+.roll-down { animation: rollDown .32s cubic-bezier(.2,.8,.2,1); }
+@keyframes rollUp { from { transform: translateY(60%); opacity: 0; } }
+@keyframes rollDown { from { transform: translateY(-60%); opacity: 0; } }
+/* stars fill in sequence */
+.rstars button.on .ic { animation: pop2 .4s cubic-bezier(.3,1.6,.5,1) both; animation-delay: var(--d, 0ms); }
+/* the checkmark you just set draws itself */
+.cat.just .ck { animation: pop2 .35s cubic-bezier(.3,1.6,.5,1); }
+.cat.just[aria-pressed="true"] .ck path { stroke-dasharray: 22; stroke-dashoffset: 22; animation: draw .3s .05s ease-out forwards; }
+/* follow: a small burst around the heart */
+.burst { position: absolute; z-index: 99; width: 0; height: 0; pointer-events: none; }
+.burst::before { content: ""; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--accent); animation: burstRing .5s ease-out forwards; }
+.burst i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: burstDot .55s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes burstRing { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+@keyframes burstDot { from { transform: rotate(var(--a)) translateY(-6px) scale(1); opacity: 1; } to { transform: rotate(var(--a)) translateY(-24px) scale(.3); opacity: 0; } }
+/* long-press: the card sinks while you hold */
+.holding { --s: .95; transition-duration: .4s !important; transition-timing-function: ease-out !important; }
+.srow.holding { transform: scale(.97); }
+/* copy turns into Copied */
+.btn.copied { background: var(--tint); color: var(--on-tint); }
+/* swap arrows turn as you propose */
+.swap-pair .arrows .ic { transition: transform .6s cubic-bezier(.34,1.56,.64,1); }
+.swap:has(.btn:active) .arrows .ic, .sheet:has([data-act="sendSwap"]:active) .arrows .ic { transform: rotate(180deg); }
+/* badge bumps when its count goes up; selected pin pops */
+.tab .dot.bump { animation: pop2 .45s cubic-bezier(.3,1.6,.5,1); }
+.pin-sel { animation: pinPop .42s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes pinPop { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+/* success: the check draws and a ring ripples out */
+.done-check { animation: popIn .45s cubic-bezier(.2,1.3,.4,1) both, ringOut .9s .3s ease-out both; }
+@keyframes ringOut { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tint) 40%, transparent); } to { box-shadow: 0 0 0 22px color-mix(in srgb, var(--tint) 0%, transparent); } }
+/* ribbons slide out of the card edge as they scroll in */
+@supports (animation-timeline: view()) {
+  .ribbon .rb { animation: ribbonOut linear both; animation-timeline: view(); animation-range: entry 30% entry 95%; }
+  @keyframes ribbonOut { from { transform: translateX(70%); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .burst { display: none; } }
 </style>
 
 </head>
@@ -979,6 +1038,8 @@ const TABS = [
   { id: 'host', label: 'Host', icon: 'host' },
   { id: 'profile', label: 'Profile', icon: 'profile' }
 ];
+const fx = {}; /* one-shot micro-interaction flags, consumed by the next render */
+const rollCls = () => fx.roll ? 'roll-' + fx.roll : '';
 const ui = { tab: 'discover', exMode: 'list', q: '', f: { near: true }, cat: null, bkSeg: 'up', pin: 's11', sheet: null };
 const viewsEl = document.getElementById('views');
 let layers = [];
@@ -1130,9 +1191,11 @@ function syncStatus() {
   if (top && top.opts.hero) { const sc = top.el.querySelector('.scroll'); light = !sc || sc.scrollTop < 220; }
   document.getElementById('statusbar').classList.toggle('light', light);
 }
+let lastUp = null;
 function renderTabbar() {
   const up = state.bookings.filter(b => !b.past).length;
-  document.getElementById('tabs').innerHTML = TABS.map(t => `<button class="tab" data-act="tab" data-v="${t.id}" ${ui.tab === t.id ? 'aria-current="page"' : ''}><span class="badge">${ic(t.icon)}${t.id === 'bookings' && up ? `<span class="dot">${up}</span>` : ''}</span>${t.label}</button>`).join('');
+  const bump = lastUp !== null && up > lastUp; lastUp = up;
+  document.getElementById('tabs').innerHTML = TABS.map(t => `<button class="tab" data-act="tab" data-v="${t.id}" ${ui.tab === t.id ? 'aria-current="page"' : ''}><span class="badge">${ic(t.icon)}${t.id === 'bookings' && up ? `<span class="dot ${bump ? 'bump' : ''}">${up}</span>` : ''}</span>${t.label}</button>`).join('');
   const i = TABS.findIndex(t => t.id === ui.tab), tb = document.getElementById('tabbar');
   if (tb.style.getPropertyValue('--i') !== String(i)) {
     const d = document.getElementById('tabDrop'); d.classList.remove('squish'); void d.offsetWidth; d.classList.add('squish');
@@ -1241,15 +1304,15 @@ function exploreView() {
   return `${navbar('Explore')}
   <div class="scroll">
     <div class="lt-wrap"><h1 class="lt">Explore</h1></div>
-    <label class="search">${ic('search')}<input id="q" type="search" placeholder="Skills, hosts or neighbourhoods" value="${esc(ui.q)}" data-in="q" autocomplete="off"></label>
+    <div class="search-row ${ui.q ? 'active' : ''}"><label class="search">${ic('search')}<input id="q" type="search" placeholder="Skills, hosts or neighbourhoods" value="${esc(ui.q)}" data-in="q" autocomplete="off"></label><button class="search-cancel" type="button" data-act="searchCancel">Cancel</button></div>
     <div style="height:12px"></div>
-    <div class="seg" role="group" aria-label="View"><button data-act="exmode" data-v="list" aria-pressed="${ui.exMode === 'list'}">List</button><button data-act="exmode" data-v="map" aria-pressed="${ui.exMode === 'map'}">Map</button></div>
+    <div class="seg" role="group" aria-label="View" style="--n:2;--i:${ui.exMode === 'map' ? 1 : 0}"><button data-act="exmode" data-v="list" aria-pressed="${ui.exMode === 'list'}">List</button><button data-act="exmode" data-v="map" aria-pressed="${ui.exMode === 'map'}">Map</button></div>
     <div class="rail" style="margin-top:12px">
-      ${[['near', `Within ${state.radius} km`, 'pin'], ['soon', 'Today & tomorrow', 'clock'], ['budget', 'Under ₹500', 'rupee'], ['small', 'Small groups', 'people'], ['top', 'Rated 4.8+', 'star']].map(([k, l, i]) => `<button class="chip" data-act="filter" data-v="${k}" aria-pressed="${!!ui.f[k]}">${ic(i)}${l}</button>`).join('')}
+      ${[['near', `Within ${state.radius} km`, 'pin'], ['soon', 'Today & tomorrow', 'clock'], ['budget', 'Under ₹500', 'rupee'], ['small', 'Small groups', 'people'], ['top', 'Rated 4.8+', 'star']].map(([k, l, i]) => `<button class="chip ${fx.chip === 'filter:' + k ? 'just' : ''}" data-act="filter" data-v="${k}" aria-pressed="${!!ui.f[k]}">${ic(i)}${l}</button>`).join('')}
     </div>
     <div class="rail" style="padding-top:0">
-      <button class="chip" data-act="excat" data-v="" aria-pressed="${!ui.cat}">All skills</button>
-      ${Object.keys(CATS).map(c => `<button class="chip" data-act="excat" data-v="${c}" aria-pressed="${ui.cat === c}">${CATS[c].name}</button>`).join('')}
+      <button class="chip ${fx.chip === 'excat:' ? 'just' : ''}" data-act="excat" data-v="" aria-pressed="${!ui.cat}">All skills</button>
+      ${Object.keys(CATS).map(c => `<button class="chip ${fx.chip === 'excat:' + c ? 'just' : ''}" data-act="excat" data-v="${c}" aria-pressed="${ui.cat === c}">${CATS[c].name}</button>`).join('')}
     </div>
     <div id="results">${exploreResults()}</div>
   </div>`;
@@ -1287,7 +1350,7 @@ function mapSvg(list) {
   const anim = ui.pinAnim && !reduceMotion; ui.pinAnim = false;
   const pins = ordered.map((s, i) => {
     const on = s.id === ui.pin, label = inr(s.price), w = (label.length * 2.05 + 4) * k, hh = 5.2 * k;
-    return `<g class="pin" data-act="pin" data-v="${s.id}" transform="translate(${s.x} ${s.y})"><g class="${anim ? 'pin-in' : ''}" style="animation-delay:${i * 80}ms">
+    return `<g class="pin" data-act="pin" data-v="${s.id}" transform="translate(${s.x} ${s.y})"><g class="${anim ? 'pin-in' : on && fx.pinPop ? 'pin-sel' : ''}" style="animation-delay:${anim ? i * 80 : 0}ms">
       <path d="M0 0 L${-1.6 * k} ${-2.6 * k} L${1.6 * k} ${-2.6 * k} Z" fill="${on ? 'var(--accent)' : 'var(--tint)'}"/>
       <rect x="${-w / 2}" y="${-2.4 * k - hh}" width="${w}" height="${hh}" rx="${hh / 2}" fill="${on ? 'var(--accent)' : 'var(--tint)'}" stroke="var(--land)" stroke-width="${.5 * k}"/>
       <text x="0" y="${-4.05 * k}" text-anchor="middle" font-size="${3 * k}" font-weight="700" fill="${on ? 'var(--on-accent)' : 'var(--on-tint)'}" font-family="-apple-system, system-ui, sans-serif">${label}</text></g></g>`;
@@ -1319,7 +1382,7 @@ function mapSvg(list) {
 function bookingsView() {
   const up = state.bookings.filter(b => !b.past).map(b => ({ b, s: bs(b) })).sort((a, z) => (a.s.d * 24 + a.s.h) - (z.s.d * 24 + z.s.h));
   const past = state.bookings.filter(b => b.past).map(b => ({ b, s: bs(b) })).sort((a, z) => z.s.d - a.s.d);
-  const seg = `<div class="seg"><button data-act="bkseg" data-v="up" aria-pressed="${ui.bkSeg === 'up'}">Upcoming (${up.length})</button><button data-act="bkseg" data-v="past" aria-pressed="${ui.bkSeg === 'past'}">Past</button></div>`;
+  const seg = `<div class="seg" style="--n:2;--i:${ui.bkSeg === 'past' ? 1 : 0}"><button data-act="bkseg" data-v="up" aria-pressed="${ui.bkSeg === 'up'}">Upcoming (${up.length})</button><button data-act="bkseg" data-v="past" aria-pressed="${ui.bkSeg === 'past'}">Past</button></div>`;
   let body;
   if (ui.bkSeg === 'up') {
     body = up.length ? `<div class="stack">${up.map(({ b, s }) => bookingCard(b, s)).join('')}</div>
@@ -1623,12 +1686,12 @@ const SHEETS = {
       <div style="display:flex;gap:12px;align-items:center;padding:6px 16px 18px">${art(s, '', '', 'width:56px;height:56px;border-radius:var(--r-tile);flex:none')}<div style="min-width:0"><div style="font-weight:700;font-size:16px;line-height:1.25">${esc(s.title)}</div><div class="host-line">${ic('verified', 'xs vf')}<span>${esc(h.name)} · ${esc(s.area)}</span></div></div></div>
       <div class="group-label">Choose a date</div><div class="slotgrid">${slots}</div>
       <div style="height:22px"></div>
-      ${group(`<div class="row"><div class="grow"><div class="t">Seats</div><div class="s">Bringing a friend? Book up to 3.</div></div><div class="stepper"><button data-act="seats" data-v="-1" ${st.seats <= 1 ? 'disabled' : ''} aria-label="Fewer seats">${ic('minus')}</button><button data-act="seats" data-v="1" ${st.seats >= Math.min(3, l) ? 'disabled' : ''} aria-label="More seats">${ic('plus')}</button></div><span class="val" style="min-width:24px">${st.seats}</span></div>`)}
+      ${group(`<div class="row"><div class="grow"><div class="t">Seats</div><div class="s">Bringing a friend? Book up to 3.</div></div><div class="stepper"><button data-act="seats" data-v="-1" ${st.seats <= 1 ? 'disabled' : ''} aria-label="Fewer seats">${ic('minus')}</button><button data-act="seats" data-v="1" ${st.seats >= Math.min(3, l) ? 'disabled' : ''} aria-label="More seats">${ic('plus')}</button></div><span class="val ${rollCls()}" style="min-width:24px">${st.seats}</span></div>`)}
       <div style="height:22px"></div>
       ${group(payRow('upi', 'UPI', 'avishkar.kale@upi', 'upi', 'var(--tile)') + payRow('card', 'Card', 'Visa ending 4821', 'card', '#213876') +
         `<button class="row tap" data-act="useCredits" role="switch" aria-checked="${st.useCredits}" style="--inset:58px"><span class="tile" style="background:#FFB331;color:#202638">${ic('wallet')}</span><div class="grow"><div class="t">Use credits</div><div class="s">${inr(state.credits)} available</div></div><span class="switch" aria-checked="${st.useCredits}"></span></button>`, 'Pay with')}
       <div style="height:22px"></div>
-      ${group(`<div class="sum">${row({ t: `${inr(s.price)} × ${st.seats} ${st.seats > 1 ? 'seats' : 'seat'}`, v: inr(fee), chev: false })}${cr ? row({ t: 'Credits', v: '−' + inr(cr), chev: false }) : ''}<div class="total">${row({ t: 'You pay', v: inr(pay), chev: false })}</div></div>`, 'Summary')}
+      ${group(`<div class="sum">${row({ t: `${inr(s.price)} × ${st.seats} ${st.seats > 1 ? 'seats' : 'seat'}`, v: inr(fee), chev: false })}${cr ? row({ t: 'Credits', v: '−' + inr(cr), chev: false }) : ''}<div class="total">${row({ t: 'You pay', v: `<span class="num ${rollCls()}">${inr(pay)}</span>`, chev: false })}</div></div>`, 'Summary')}
       <div style="height:22px"></div>
       ${group(`<div class="split-wrap"><div class="split"><div class="h">${inr(sp.host)} to ${esc(h.name.split(' ')[0])}</div><div class="c">${inr(sp.cost)}</div><div class="p">${inr(sp.prof)}</div></div><div class="split-legend"><span>Host (70%)</span><span>Running SkillSwap</span><span>Us</span></div></div>`, 'Where your money goes', 'Running costs cover verification, safety tools, support and the app itself.')}
       <div style="height:16px"></div>
@@ -1673,17 +1736,17 @@ const SHEETS = {
         <div class="field"><label for="cTime">Start time</label><input id="cTime" type="time" data-in="cTime" value="${f.time}"></div>
         <div class="field"><label for="cVenue">Venue</label><input id="cVenue" data-in="cVenue" value="${esc(f.venue)}"></div>`, 'When and where', 'Choose a public place or a venue you can verify. The exact address is shared only after booking.')}
       <div style="height:20px"></div>
-      ${group(`<div class="row"><div class="grow"><div class="t">Fee per seat</div><div class="s">Most learners pay ₹200–₹499</div></div><div class="stepper"><button data-act="cprice" data-v="-50" aria-label="Lower fee" ${f.price <= 100 ? 'disabled' : ''}>${ic('minus')}</button><button data-act="cprice" data-v="50" aria-label="Raise fee">${ic('plus')}</button></div><span class="val">${inr(f.price)}</span></div>
-        <div class="row"><div class="grow"><div class="t">Group size</div><div class="s">${f.seats <= 5 ? 'Small group' : 'Workshop'} · 2–${f.seats} learners</div></div><div class="stepper"><button data-act="cseats" data-v="-1" aria-label="Fewer seats" ${f.seats <= 2 ? 'disabled' : ''}>${ic('minus')}</button><button data-act="cseats" data-v="1" aria-label="More seats" ${f.seats >= 10 ? 'disabled' : ''}>${ic('plus')}</button></div><span class="val" style="min-width:28px">${f.seats}</span></div>`, 'Pricing')}
+      ${group(`<div class="row"><div class="grow"><div class="t">Fee per seat</div><div class="s">Most learners pay ₹200–₹499</div></div><div class="stepper"><button data-act="cprice" data-v="-50" aria-label="Lower fee" ${f.price <= 100 ? 'disabled' : ''}>${ic('minus')}</button><button data-act="cprice" data-v="50" aria-label="Raise fee">${ic('plus')}</button></div><span class="val ${fx.rollField === 'price' ? rollCls() : ''}">${inr(f.price)}</span></div>
+        <div class="row"><div class="grow"><div class="t">Group size</div><div class="s">${f.seats <= 5 ? 'Small group' : 'Workshop'} · 2–${f.seats} learners</div></div><div class="stepper"><button data-act="cseats" data-v="-1" aria-label="Fewer seats" ${f.seats <= 2 ? 'disabled' : ''}>${ic('minus')}</button><button data-act="cseats" data-v="1" aria-label="More seats" ${f.seats >= 10 ? 'disabled' : ''}>${ic('plus')}</button></div><span class="val ${fx.rollField === 'seats' ? rollCls() : ''}" style="min-width:28px">${f.seats}</span></div>`, 'Pricing')}
       <div style="height:20px"></div>
-      ${group(`<div class="split-wrap"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><span style="color:var(--label-2);font-size:14px">${f.seats} × ${inr(f.price)} = ${inr(full)}</span><b style="font-size:20px;font-variant-numeric:tabular-nums">${inr(sp.host)}</b></div><div class="split"><div class="h">You ${inr(sp.host)}</div><div class="c">${inr(sp.cost)}</div><div class="p">${inr(sp.prof)}</div></div><div class="split-legend"><span>Your earnings (70%)</span><span>Cost to serve</span><span>Us</span></div></div>`, 'If every seat books')}`,
+      ${group(`<div class="split-wrap"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><span style="color:var(--label-2);font-size:14px">${f.seats} × ${inr(f.price)} = ${inr(full)}</span><b class="num ${rollCls()}" style="font-size:20px;font-variant-numeric:tabular-nums">${inr(sp.host)}</b></div><div class="split"><div class="h">You ${inr(sp.host)}</div><div class="c">${inr(sp.cost)}</div><div class="p">${inr(sp.prof)}</div></div><div class="split-legend"><span>Your earnings (70%)</span><span>Cost to serve</span><span>Us</span></div></div>`, 'If every seat books')}`,
       `<button class="btn block" data-act="publish">Publish session</button>`, { close: 'Cancel' });
   },
   review(st) {
     const b = state.bookings.find(x => x.id === st.id), s = byId[b.sid], h = HOSTS[s.host];
     const TAGS = ['Patient teacher', 'Well organised', 'Felt safe', 'Great venue', 'Good value', 'Would book again'];
     return sheetFrame('Rate session', `<div class="phead" style="padding-top:6px">${av(s.host, 'lg')}<div style="font-weight:700;font-size:17px;margin-top:4px">${esc(s.title)}</div><p style="font-size:13px">with ${esc(h.name)} · ${dayLabel(s.d)}</p></div>
-      <div class="rstars">${[1, 2, 3, 4, 5].map(n => `<button data-act="rate" data-v="${n}" class="${n <= st.rating ? 'on' : ''}" aria-label="${n} stars">${ic('star')}</button>`).join('')}</div>
+      <div class="rstars">${[1, 2, 3, 4, 5].map(n => `<button data-act="rate" data-v="${n}" class="${n <= st.rating ? 'on' : ''}" style="--d:${(n - 1) * 45}ms" aria-label="${n} stars">${ic('star')}</button>`).join('')}</div>
       <p style="text-align:center;color:var(--label-2);font-size:13px;margin-bottom:18px">${['Tap a star to rate', 'Poor', 'Okay', 'Good', 'Great', 'Excellent'][st.rating]}</p>
       <div class="pad" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">${TAGS.map(t => `<button class="chip" data-act="rtag" data-v="${t}" aria-pressed="${st.tags.includes(t)}">${t}</button>`).join('')}</div>
       ${group(`<div class="field"><label for="revText">Tell others what it was like (optional)</label><textarea id="revText" placeholder="What did you learn? Would you recommend it?"></textarea></div>`)}`,
@@ -1727,7 +1790,7 @@ const SHEETS = {
   }
 };
 function catGrid() {
-  return `<div class="catgrid">${Object.keys(CATS).map(c => `<button class="cat" data-act="interest" data-v="${c}" aria-pressed="${state.interests.includes(c)}"><span class="tile" style="--g:${CATS[c].g};color:${fgOf(c)}">${ic(c)}</span>${CATS[c].name}<span class="ck">${ic('check')}</span></button>`).join('')}</div>`;
+  return `<div class="catgrid">${Object.keys(CATS).map(c => `<button class="cat ${fx.cat === c ? 'just' : ''}" data-act="interest" data-v="${c}" aria-pressed="${state.interests.includes(c)}"><span class="tile" style="--g:${CATS[c].g};color:${fgOf(c)}">${ic(c)}</span>${CATS[c].name}<span class="ck">${ic('check')}</span></button>`).join('')}</div>`;
 }
 
 /* =================== Onboarding =================== */
@@ -1807,38 +1870,51 @@ document.addEventListener('click', (e) => {
     case 'toast': toast(v, 'check'); break;
     case 'follow': {
       const i = state.follows.indexOf(v);
-      if (i >= 0) { state.follows.splice(i, 1); toast(`Unfollowed ${HOSTS[v].name}`, 'heart'); } else { state.follows.push(v); toast(`Following ${HOSTS[v].name}`, 'heartF'); }
+      if (i >= 0) { state.follows.splice(i, 1); toast(`Unfollowed ${HOSTS[v].name}`, 'heart'); } else { state.follows.push(v); toast(`Following ${HOSTS[v].name}`, 'heartF'); burst(el); haptic(10); }
       save(); refresh(); break;
     }
     case 'toggle': haptic(6); state[v] = !state[v]; save(); el.setAttribute('aria-checked', state[v]); el.querySelector('.switch').setAttribute('aria-checked', state[v]); break;
     case 'exmode': {
-      ui.exMode = v; refresh();
-      if (v === 'map' && !reduceMotion) {
-        const r = document.getElementById('results'); if (r) r.innerHTML = radarHTML();
-        setTimeout(() => { const r2 = document.getElementById('results'); if (r2 && ui.exMode === 'map') { ui.pinAnim = true; r2.innerHTML = exploreResults(); } }, 700);
-      }
+      if (ui.exMode === v) break;
+      slideSeg(el); haptic(5);
+      setTimeout(() => {
+        ui.exMode = v; refresh();
+        if (v === 'map' && !reduceMotion) {
+          const r = document.getElementById('results'); if (r) r.innerHTML = radarHTML();
+          setTimeout(() => { const r2 = document.getElementById('results'); if (r2 && ui.exMode === 'map') { ui.pinAnim = true; r2.innerHTML = exploreResults(); } }, 700);
+        }
+      }, reduceMotion ? 0 : 240);
       break;
     }
-    case 'filter': ui.f[v] = !ui.f[v]; ui.pinAnim = true; refresh(); break;
-    case 'excat': ui.cat = v || null; ui.pinAnim = true; refresh(); break;
+    case 'filter': ui.f[v] = !ui.f[v]; ui.pinAnim = true; fx.chip = 'filter:' + v; haptic(5); refresh(); fx.chip = null; break;
+    case 'excat': ui.cat = v || null; ui.pinAnim = true; fx.chip = 'excat:' + v; haptic(5); refresh(); fx.chip = null; break;
     case 'clearf': ui.f = {}; ui.cat = null; ui.q = ''; refresh(); break;
-    case 'pin': haptic(5); ui.pin = v; document.getElementById('results').innerHTML = exploreResults(); break;
-    case 'bkseg': ui.bkSeg = v; refresh(); break;
+    case 'pin': haptic(5); ui.pin = v; fx.pinPop = true; document.getElementById('results').innerHTML = exploreResults(); fx.pinPop = false; break;
+    case 'bkseg': if (ui.bkSeg === v) break; slideSeg(el); haptic(5); setTimeout(() => { ui.bkSeg = v; refresh(); }, reduceMotion ? 0 : 240); break;
     case 'interest': {
       const i = state.interests.indexOf(v);
       if (i >= 0) state.interests.splice(i, 1); else state.interests.push(v);
-      save();
+      save(); fx.cat = v; haptic(5);
       if (document.getElementById('onbHost').firstChild) drawOnb(); else { drawSheet(); refresh(); }
+      fx.cat = null;
       break;
     }
-    case 'copy':
-      try { navigator.clipboard.writeText(v).then(() => toast('Code copied'), () => toast(`Your code: ${v}`)); } catch (err) { toast(`Your code: ${v}`); }
+    case 'copy': {
+      const done = () => { if (el.dataset.orig) return; el.dataset.orig = el.innerHTML; el.classList.add('copied'); el.innerHTML = `${ic('check', 'sm')}Copied`; haptic(8); setTimeout(() => { el.innerHTML = el.dataset.orig; delete el.dataset.orig; el.classList.remove('copied'); }, 1600); };
+      try { navigator.clipboard.writeText(v).then(done, () => toast(`Your code: ${v}`)); } catch (err) { toast(`Your code: ${v}`); }
       break;
+    }
+    case 'searchCancel': {
+      const q = document.getElementById('q'); ui.q = ''; if (q) { q.value = ''; q.blur(); }
+      el.parentElement.classList.remove('active');
+      const r = document.getElementById('results'); if (r) r.innerHTML = exploreResults();
+      break;
+    }
     /* booking sheet */
     case 'slot': st.slot = +v; drawSheet(); break;
-    case 'seats': st.seats = Math.max(1, Math.min(3, st.seats + +v)); drawSheet(); break;
+    case 'seats': { const n = Math.max(1, Math.min(3, st.seats + +v)); if (n !== st.seats) { fx.roll = +v > 0 ? 'up' : 'down'; haptic(5); } st.seats = n; drawSheet(); fx.roll = null; break; }
     case 'pay': st.pay = v; drawSheet(); break;
-    case 'useCredits': st.useCredits = !st.useCredits; drawSheet(); break;
+    case 'useCredits': st.useCredits = !st.useCredits; fx.roll = st.useCredits ? 'down' : 'up'; haptic(6); drawSheet(); fx.roll = null; break;
     case 'confirmBook': {
       if (st.processing) break;
       st.processing = true; drawSheet(); haptic(10);
@@ -1862,8 +1938,8 @@ document.addEventListener('click', (e) => {
       break;
     }
     /* create */
-    case 'cprice': st.form.price = Math.max(100, st.form.price + +v); drawSheet(); break;
-    case 'cseats': st.form.seats = Math.max(2, Math.min(10, st.form.seats + +v)); drawSheet(); break;
+    case 'cprice': { const n = Math.max(100, st.form.price + +v); if (n !== st.form.price) { fx.roll = +v > 0 ? 'up' : 'down'; fx.rollField = 'price'; haptic(5); } st.form.price = n; drawSheet(); fx.roll = fx.rollField = null; break; }
+    case 'cseats': { const n = Math.max(2, Math.min(10, st.form.seats + +v)); if (n !== st.form.seats) { fx.roll = +v > 0 ? 'up' : 'down'; fx.rollField = 'seats'; haptic(5); } st.form.seats = n; drawSheet(); fx.roll = fx.rollField = null; break; }
     case 'publish': {
       if (st.processing) break;
       st.processing = true; drawSheet(); haptic(10);
@@ -1877,7 +1953,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     /* review */
-    case 'rate': st.rating = +v; drawSheet(); break;
+    case 'rate': st.rating = +v; haptic(6); drawSheet(); break;
     case 'rtag': { const i = st.tags.indexOf(v); i >= 0 ? st.tags.splice(i, 1) : st.tags.push(v); drawSheet(); break; }
     case 'submitReview': { const b = state.bookings.find(x => x.id === st.id); b.rating = st.rating; save(); closeSheet(); refresh(); toast('Review posted', 'star'); break; }
     /* cancel */
@@ -1899,7 +1975,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('input', (e) => {
   const el = e.target, k = el.dataset && el.dataset.in;
   if (!k) return;
-  if (k === 'q') { ui.q = el.value; document.getElementById('results').innerHTML = exploreResults(); }
+  if (k === 'q') { ui.q = el.value; const row = el.closest('.search-row'); if (row) row.classList.add('active'); document.getElementById('results').innerHTML = exploreResults(); }
   if (k === 'radius') {
     state.radius = +el.value; save();
     el.style.setProperty('--p', (state.radius - 1) / 4 * 100 + '%');
@@ -1946,6 +2022,26 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   document.getElementById('lgDefs').innerHTML = `<filter id="lg-lens" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feImage href="${href}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="-0.1" xChannelSelector="R" yChannelSelector="G"/></filter>`;
   document.documentElement.classList.add('lg-lens');
 })();
+
+/* =================== Micro-interactions =================== */
+function slideSeg(btn) {
+  const seg = btn.parentElement, kids = [...seg.children];
+  seg.style.setProperty('--i', kids.indexOf(btn));
+  kids.forEach(b => b.setAttribute('aria-pressed', b === btn));
+}
+function burst(target) {
+  if (reduceMotion || !target) return;
+  const app = document.getElementById('app'), a = app.getBoundingClientRect(), r = target.getBoundingClientRect();
+  const b = document.createElement('div'); b.className = 'burst';
+  b.style.left = (r.left + r.width / 2 - a.left) + 'px'; b.style.top = (r.top + r.height / 2 - a.top) + 'px';
+  b.innerHTML = Array.from({ length: 7 }, (_, i) => `<i style="--a:${i * 360 / 7}deg"></i>`).join('');
+  app.appendChild(b); setTimeout(() => b.remove(), 700);
+}
+let holdT = null, holdEl = null;
+const unhold = () => { clearTimeout(holdT); if (holdEl) holdEl.classList.remove('holding'); holdEl = null; };
+document.addEventListener('pointerdown', (e) => { const row = e.target.closest && e.target.closest('.search-row'); if (row && !e.target.closest('.search-cancel')) row.classList.add('active'); }, { passive: true });
+document.addEventListener('focusin', (e) => { if (e.target.id === 'q') e.target.closest('.search-row').classList.add('active'); });
+document.addEventListener('focusout', (e) => { if (e.target.id === 'q') { const row = e.target.closest('.search-row'); setTimeout(() => { if (row && !ui.q) row.classList.remove('active'); }, 200); } });
 
 /* =================== Touch =================== */
 const haptic = (ms = 8) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
@@ -2021,15 +2117,16 @@ document.addEventListener('pointerdown', (e) => {
   if (e.pointerType !== 'mouse' && !reduceMotion && !card.classList.contains('srow')) { pressEl = card; tiltTo(card, e, .7); card.classList.add('pressing'); }
   const v = card.dataset.v || '';
   if (v.startsWith('session:')) {
-    clearTimeout(lpT); lp0 = { x: e.clientX, y: e.clientY };
-    lpT = setTimeout(() => { swallowClick = true; haptic(14); lp0 = null; if (pressEl) { pressEl.classList.remove('pressing'); untilt(pressEl); pressEl = null; } openCtx(v.split(':')[1]); }, 480);
+    clearTimeout(lpT); clearTimeout(holdT); lp0 = { x: e.clientX, y: e.clientY }; holdEl = card;
+    holdT = setTimeout(() => { if (holdEl) holdEl.classList.add('holding'); }, 150);
+    lpT = setTimeout(() => { swallowClick = true; haptic(14); lp0 = null; unhold(); if (pressEl) { pressEl.classList.remove('pressing'); untilt(pressEl); pressEl = null; } openCtx(v.split(':')[1]); }, 480);
   }
 }, { passive: true });
 document.addEventListener('pointermove', (e) => {
-  if (lp0 && Math.hypot(e.clientX - lp0.x, e.clientY - lp0.y) > 10) { clearTimeout(lpT); lp0 = null; }
+  if (lp0 && Math.hypot(e.clientX - lp0.x, e.clientY - lp0.y) > 10) { clearTimeout(lpT); lp0 = null; unhold(); }
   if (pressEl && e.pointerType !== 'mouse') tiltTo(pressEl, e, .7);
 }, { passive: true });
-const release = () => { clearTimeout(lpT); lp0 = null; if (pressEl) { pressEl.classList.remove('pressing'); untilt(pressEl); pressEl = null; } };
+const release = () => { clearTimeout(lpT); lp0 = null; unhold(); if (pressEl) { pressEl.classList.remove('pressing'); untilt(pressEl); pressEl = null; } };
 const lift = () => { release(); if (swallowClick) setTimeout(() => { swallowClick = false; }, 80); };
 document.addEventListener('pointerup', lift, { passive: true });
 document.addEventListener('pointercancel', lift, { passive: true });
@@ -2062,7 +2159,7 @@ function ctxAction(v) {
   }
   if (k === 'follow') {
     const i = state.follows.indexOf(s.host);
-    if (i >= 0) { state.follows.splice(i, 1); toast(`Unfollowed ${HOSTS[s.host].name}`, 'heart'); } else { state.follows.push(s.host); toast(`Following ${HOSTS[s.host].name}`, 'heartF'); }
+    if (i >= 0) { state.follows.splice(i, 1); toast(`Unfollowed ${HOSTS[s.host].name}`, 'heart'); } else { state.follows.push(s.host); toast(`Following ${HOSTS[s.host].name}`, 'heartF'); burst(document.getElementById('toast').querySelector('.ic')); }
     save(); refresh(); haptic(8);
   }
   if (k === 'chat') go('chat:' + s.host);
