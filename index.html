@@ -1,0 +1,2116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Learn by sharing what you know. Small-group skill sessions near you.">
+<meta name="theme-color" content="#F6F7FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161A27" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SkillSwap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<style>
+/* Full-screen phone app: run edge to edge, clear the notch and home indicator */
+html, body { height: 100%; overscroll-behavior: none; }
+body { touch-action: manipulation; }
+@media (max-width: 979.98px), (max-height: 699.98px) {
+  :root { --sb: env(safe-area-inset-top, 0px); }
+  body { background: var(--bg); overflow: hidden; }
+  .tabbar, .buybar, .composer { bottom: max(16px, env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); }
+  .sheet { bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 6px)); }
+  .scroll { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  .view.notabs .scroll { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+  .onb-step { padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
+  .banner { top: calc(var(--sb) + 4px); }
+}
+</style>
+<title>SkillSwap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@800&display=swap">
+<style>
+/* Layout: an iOS 26 tab app. Phones get it full screen; wide screens show it in a device frame beside a project panel.
+   Palette (slide 7): Navy #213876 · Periwinkle #6679B8 · Ink #202638 · Mist #E9ECF6 · Paper #F6F7FA; Amber #FFB331 is the accent only.
+   Type follows Apple's text styles (Large Title 34, Title 28/22, Headline 17 semibold, Body 17, Subhead 15, Footnote 13, Caption 12).
+   Radii are concentric: an outer corner = inner corner + the padding between them. */
+:root {
+  --navy: #213876; --ink: #202638; --peri: #6679B8; --mist: #E9ECF6; --paper: #F6F7FA; --amber: #FFB331;
+  --bg: #F6F7FA; --surface: #FFFFFF; --fill: #E9ECF6; --fill-2: rgba(33,56,118,.05);
+  --label: #202638; --label-2: rgba(32,38,56,.68); --label-3: rgba(32,38,56,.3); --sep: rgba(32,38,56,.12);
+  --tint: #213876; --tint-soft: rgba(33,56,118,.08); --on-tint: #FFFFFF; --tile: #213876;
+  --accent: #FFB331; --on-accent: #202638; --red: #E0453B;
+  --cat-a: #213876; --cat-b: #6679B8; --cat-c: #202638;
+  --sea: color-mix(in srgb, #6679B8 20%, #F6F7FA); --land: #FFFFFF; --road: #E9ECF6; --park: color-mix(in srgb, #6679B8 9%, #FFFFFF);
+  --glass: rgba(255,255,255,.68); --glass-strong: rgba(246,247,250,.88); --glass-edge: rgba(255,255,255,.8);
+  --glass-shadow: 0 8px 28px rgba(32,38,56,.12), 0 0 0 .5px rgba(32,38,56,.08);
+  --drop: rgba(33,56,118,.09); --avatar-ring: transparent;
+  --desk: #E9ECF6; --frame: #202638; --panel-ink: #202638;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-brand: "Manrope", var(--font-display);
+  --r-screen: 49px;   /* device display */
+  --r-bar: 33px;      /* floating bars: 16 inset from the display → 49 − 16 */
+  --r-sheet: 41px;    /* sheets: 8 inset from the display → 49 − 8 */
+  --r-sheet-in: 25px; /* groups inside sheets: 41 − 16 padding */
+  --r-card: 26px;     /* cards and grouped lists */
+  --r-thumb: 14px;    /* thumbnails 12 inside a card → 26 − 12 */
+  --r-tile: 12px;     /* tiles 14 inside a card → 26 − 14 */
+  --r-icon: 8px;      /* settings-style icon tiles */
+  --e1: 0 1px 2px rgba(32,38,56,.04), 0 6px 18px rgba(32,38,56,.07);
+  --e2: 0 2px 6px rgba(32,38,56,.05), 0 16px 36px rgba(32,38,56,.12);
+  --e3: 0 4px 10px rgba(32,38,56,.07), 0 28px 56px rgba(32,38,56,.2);
+  --sb: 0px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161A27; --surface: #202638; --fill: #2C3350; --fill-2: rgba(102,121,184,.1);
+    --label: #F6F7FA; --label-2: rgba(246,247,250,.6); --label-3: rgba(246,247,250,.3); --sep: rgba(233,236,246,.12);
+    --tint: #8C9BCB; --tint-soft: rgba(102,121,184,.2); --on-tint: #161A27; --tile: #6679B8; --red: #FF5B50;
+    --cat-a: #213876; --cat-b: #6679B8; --cat-c: #39415E;
+    --sea: #161A27; --land: #202638; --road: #2C3350; --park: #262D45;
+    --glass: rgba(44,51,80,.58); --glass-strong: rgba(32,38,56,.9); --glass-edge: rgba(255,255,255,.12);
+    --glass-shadow: 0 8px 28px rgba(0,0,0,.4), 0 0 0 .5px rgba(255,255,255,.06);
+    --drop: rgba(255,255,255,.12); --avatar-ring: rgba(233,236,246,.16);
+    --desk: #11141F; --frame: #000000; --panel-ink: #F6F7FA;
+    --e1: 0 0 0 .5px rgba(255,255,255,.05), 0 6px 18px rgba(0,0,0,.35); --e2: 0 0 0 .5px rgba(255,255,255,.06), 0 16px 36px rgba(0,0,0,.45); --e3: 0 0 0 .5px rgba(255,255,255,.08), 0 28px 56px rgba(0,0,0,.55);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161A27; --surface: #202638; --fill: #2C3350; --fill-2: rgba(102,121,184,.1);
+  --label: #F6F7FA; --label-2: rgba(246,247,250,.6); --label-3: rgba(246,247,250,.3); --sep: rgba(233,236,246,.12);
+  --tint: #8C9BCB; --tint-soft: rgba(102,121,184,.2); --on-tint: #161A27; --tile: #6679B8; --red: #FF5B50;
+  --cat-a: #213876; --cat-b: #6679B8; --cat-c: #39415E;
+  --sea: #161A27; --land: #202638; --road: #2C3350; --park: #262D45;
+  --glass: rgba(44,51,80,.58); --glass-strong: rgba(32,38,56,.9); --glass-edge: rgba(255,255,255,.12);
+  --glass-shadow: 0 8px 28px rgba(0,0,0,.4), 0 0 0 .5px rgba(255,255,255,.06);
+  --drop: rgba(255,255,255,.12); --avatar-ring: rgba(233,236,246,.16);
+  --desk: #11141F; --frame: #000000; --panel-ink: #F6F7FA;
+  --e1: 0 0 0 .5px rgba(255,255,255,.05), 0 6px 18px rgba(0,0,0,.35); --e2: 0 0 0 .5px rgba(255,255,255,.06), 0 16px 36px rgba(0,0,0,.45); --e3: 0 0 0 .5px rgba(255,255,255,.08), 0 28px 56px rgba(0,0,0,.55);
+  color-scheme: dark;
+}
+
+html { height: 100%; box-sizing: border-box; }
+*, *::before, *::after { box-sizing: inherit; }
+body { height: 100%; margin: 0; background: var(--desk); color: var(--label); font-family: var(--font); font-size: 17px; line-height: 1.3; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; border-radius: 8px; }
+h1, h2, h3, p { margin: 0; }
+
+/* ---------- Stage ---------- */
+.stage { height: 100%; display: flex; justify-content: center; }
+.panel { display: none; }
+.device { position: relative; width: 100%; height: 100%; }
+.app { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); isolation: isolate; }
+.statusbar, .homebar { display: none; }
+@media (min-width: 980px) and (min-height: 700px) {
+  :root { --sb: 50px; }
+  .stage { display: grid; grid-template-columns: minmax(0, 440px) auto; align-items: center; justify-content: center; gap: clamp(48px, 7vw, 112px); padding-block: 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .panel { display: flex; }
+  .device { width: 402px; height: min(860px, calc(100vh - 56px)); padding: 11px; border-radius: calc(var(--r-screen) + 11px); background: var(--frame); box-shadow: 0 0 0 1.5px #39415E, 0 30px 60px rgba(32,38,56,.2); }
+  .app { border-radius: var(--r-screen); }
+  .statusbar { display: flex; position: absolute; z-index: 60; inset: 0 0 auto; height: var(--sb); align-items: center; justify-content: space-between; padding: 6px 34px 0 44px; font-weight: 600; font-size: 16px; pointer-events: none; color: var(--label); transition: color .25s; }
+  .statusbar.light { color: #fff; }
+  .statusbar .isl { position: absolute; left: 50%; top: 11px; width: 122px; height: 35px; margin-left: -61px; border-radius: 18px; background: #000; }
+  .statusbar .sys { display: flex; gap: 6px; align-items: center; }
+  .homebar { display: block; position: absolute; z-index: 80; bottom: 8px; left: 50%; width: 136px; height: 5px; margin-left: -68px; border-radius: 3px; background: var(--label); opacity: .85; pointer-events: none; }
+}
+
+/* ---------- Project panel ---------- */
+.panel { flex-direction: column; gap: 28px; max-width: 440px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand .mark { width: 48px; height: 48px; border-radius: 11px; background: var(--navy); display: grid; place-items: center; color: #fff; }
+.brand .mark svg { width: 32px; height: 32px; }
+.brand b { font-family: var(--font-brand); font-weight: 800; font-size: 24px; letter-spacing: -.02em; color: var(--panel-ink); }
+.panel h1 { font-family: var(--font-display); font-size: 48px; line-height: 1.08; font-weight: 700; letter-spacing: -.01em; color: var(--panel-ink); text-wrap: balance; }
+.panel .lede { font-size: 19px; line-height: 1.45; color: var(--label-2); max-width: 34ch; }
+.proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding-top: 20px; border-top: .5px solid var(--sep); }
+.proof b { display: block; font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--tint); font-variant-numeric: tabular-nums; }
+.proof span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.35; color: var(--label-2); }
+.panel .src { font-size: 12px; color: var(--label-3); margin-top: -16px; }
+.tour { display: flex; flex-wrap: wrap; gap: 8px; }
+.tour button { height: 36px; padding: 0 16px; border-radius: 18px; background: var(--surface); color: var(--tint); font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.tour button:hover { background: var(--tint); color: var(--on-tint); }
+.tour .ic { width: 16px; height: 16px; }
+
+/* ---------- Icons ---------- */
+.ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ic.sm { width: 16px; height: 16px; }
+.ic.xs { width: 13px; height: 13px; }
+.ic.lg { width: 30px; height: 30px; }
+.ic.chev { width: 14px; height: 14px; stroke-width: 2.6; color: var(--label-3); }
+.vf { color: var(--tint); }
+.star { color: var(--accent); }
+
+/* ---------- Views & navigation ---------- */
+.views { position: absolute; inset: 0; }
+.view { position: absolute; inset: 0; background: var(--bg); transform: translateX(100%); transition: transform .45s cubic-bezier(.32,.72,0,1), filter .45s; }
+.view.in { transform: none; }
+.view.under { transform: translateX(-30%); filter: brightness(.92); }
+.scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-top: calc(var(--sb) + 52px); padding-bottom: 112px; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.view.notabs .scroll { padding-bottom: 120px; }
+.view.hero .scroll { padding-top: 0; }
+
+.nav { position: absolute; z-index: 20; inset: 0 0 auto; height: calc(var(--sb) + 52px); padding: var(--sb) 16px 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.nav::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -20px; pointer-events: none; opacity: 0; transition: opacity .2s;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  background: linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 70%, transparent) 55%, transparent);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.nav.solid::before { opacity: 1; }
+.nav-t { font-weight: 600; font-size: 17px; opacity: 0; transition: opacity .2s; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav.solid .nav-t { opacity: 1; }
+.nav.hero-nav .nav-t { max-width: 160px; }
+.nav-l { display: flex; justify-self: start; }
+.nav-r { display: flex; justify-self: end; gap: 8px; }
+.nav-btn { color: var(--tint); font-size: 17px; padding: 8px; }
+.nav-btn.b { font-weight: 600; }
+.circ { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--label); }
+.circ .ic { width: 20px; height: 20px; stroke-width: 2.2; }
+.nav.hero-nav:not(.solid) .circ { color: #fff; background: rgba(255,255,255,.18); box-shadow: inset 0 .5px 0 rgba(255,255,255,.35); }
+.nav.hero-nav .circ.on, .nav .circ.on { color: var(--accent); }
+.nav .circ.on .ic { animation: pop2 .4s cubic-bezier(.3,1.6,.5,1); }
+
+.lt-wrap { padding: 4px 16px 12px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--label-2); }
+.lt { font-family: var(--font-display); font-size: 34px; line-height: 41px; font-weight: 700; }
+.avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 14px; color: #fff; background: var(--navy); box-shadow: inset 0 0 0 .5px var(--avatar-ring); }
+.avatar.sm { width: 28px; height: 28px; font-size: 11px; }
+.avatar.lg { width: 48px; height: 48px; font-size: 18px; }
+.avatar.xl { width: 96px; height: 96px; font-size: 36px; font-family: var(--font-display); }
+
+/* ---------- Liquid Glass (navigation layer only) ---------- */
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: var(--glass-shadow), inset 0 .5px 0 var(--glass-edge); }
+.glass.strong { background: var(--glass-strong); }
+:root.lg-lens .glass.lens { -webkit-backdrop-filter: url(#lg-lens) blur(20px) saturate(180%); backdrop-filter: url(#lg-lens) blur(20px) saturate(180%); }
+
+/* ---------- Tab bar ---------- */
+.tabbar { position: absolute; z-index: 40; left: 16px; right: 16px; bottom: 16px; height: 66px; padding: 4px; border-radius: var(--r-bar); display: grid; grid-template-columns: repeat(5, 1fr); transition: transform .45s cubic-bezier(.32,.72,0,1), left .35s, right .35s, height .35s, border-radius .35s; }
+.tabbar.hide { transform: translateY(calc(100% + 40px)); }
+.tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 29px; color: var(--label); font-size: 10px; font-weight: 600; transition: font-size .25s, gap .25s; }
+.tab .ic { width: 24px; height: 24px; }
+.tab[aria-current="page"] { color: var(--tint); }
+.tab .badge { position: relative; display: inline-flex; }
+.tab .dot { position: absolute; top: -3px; right: -9px; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.tab.bounce .ic { animation: tabBounce .5s cubic-bezier(.3,.7,.3,1); }
+.tab-drop { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: calc(4px + var(--i, 0) * (100% - 8px) / 5); width: calc((100% - 8px) / 5); border-radius: 29px; background: var(--drop); transition: left .5s cubic-bezier(.34,1.3,.5,1), border-radius .35s; }
+.tab-drop.squish { animation: squish .5s cubic-bezier(.3,.7,.3,1); }
+.tabbar.mini { left: 48px; right: 48px; height: 56px; border-radius: 28px; }
+.tabbar.mini .tab { font-size: 0; gap: 0; border-radius: 24px; }
+.tabbar.mini .tab-drop { border-radius: 24px; }
+
+/* ---------- Building blocks ---------- */
+.pad { padding: 0 16px; }
+.sec { margin-top: 32px; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 16px 10px; }
+.sec-h h2 { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 700; }
+.sec-h .more { color: var(--tint); font-size: 17px; white-space: nowrap; }
+.sec-sub { padding: 0 16px 12px; margin-top: -6px; color: var(--label-2); font-size: 15px; line-height: 20px; }
+.foot { padding: 0 32px; color: var(--label-2); font-size: 13px; line-height: 18px; }
+.rail { display: flex; gap: 12px; overflow-x: auto; padding: 0 16px 4px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { flex: none; scroll-snap-align: start; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 17px; background: var(--fill); font-size: 15px; font-weight: 500; white-space: nowrap; color: var(--label); }
+.chip:has(> .tile) { padding-left: 6px; }
+.chip > .tile { width: 22px; height: 22px; border-radius: 50%; }
+.chip[aria-pressed="true"] { background: var(--tint); color: var(--on-tint); }
+.chip .ic { width: 16px; height: 16px; }
+.chip > .tile .ic { width: 13px; height: 13px; }
+
+.group { margin: 0 16px; background: var(--surface); border-radius: var(--r-card); overflow: hidden; }
+.group-label { padding: 0 32px 7px; font-size: 13px; color: var(--label-2); text-transform: uppercase; letter-spacing: .02em; }
+.group-note { padding: 8px 32px 0; font-size: 13px; line-height: 18px; color: var(--label-2); }
+.row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 16px; min-height: 52px; position: relative; text-align: left; }
+.row + .row::before { content: ""; position: absolute; top: 0; right: 0; left: var(--inset, 16px); border-top: .5px solid var(--sep); }
+.row .grow { flex: 1; min-width: 0; }
+.row .t { font-size: 17px; line-height: 22px; }
+.row .s { font-size: 15px; line-height: 20px; color: var(--label-2); margin-top: 1px; }
+.row .v { color: var(--label-2); font-size: 17px; white-space: nowrap; }
+.row.tap:active { background: var(--fill-2); }
+.row.danger .t { color: var(--red); }
+.tile { width: 30px; height: 30px; border-radius: var(--r-icon); display: grid; place-items: center; color: #fff; flex: none; }
+.tile .ic { width: 18px; height: 18px; stroke-width: 2; }
+
+.switch { position: relative; flex: none; width: 51px; height: 31px; border-radius: 16px; background: var(--fill); transition: background .25s; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 0 0 .5px rgba(0,0,0,.04); transition: transform .25s cubic-bezier(.32,.72,0,1); }
+.switch[aria-checked="true"] { background: var(--tint); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 36px; padding: 2px; margin: 0 16px; border-radius: 18px; background: var(--fill); }
+.seg button { border-radius: 16px; font-size: 15px; font-weight: 600; text-align: center; }
+.seg button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 2px 6px rgba(32,38,56,.12); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 24px; border-radius: 25px; background: var(--tint); color: var(--on-tint); font-weight: 600; font-size: 17px; transition: transform .2s, opacity .2s; }
+.btn:active { transform: scale(.97); opacity: .85; }
+.btn.block { width: 100%; }
+.btn.soft { background: var(--tint-soft); color: var(--tint); }
+.btn.red { background: var(--red); color: #fff; }
+.btn.sm { height: 34px; padding: 0 16px; border-radius: 17px; font-size: 15px; }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+
+.search { display: flex; align-items: center; gap: 6px; height: 40px; margin: 0 16px; padding: 0 12px; border-radius: 20px; background: var(--fill); color: var(--label-2); }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 17px; color: var(--label); }
+.search input::placeholder { color: var(--label-2); }
+.search .ic { width: 18px; height: 18px; }
+
+/* ---------- Session art: flat category colour + one glyph ---------- */
+.art { position: relative; overflow: hidden; background: var(--g); color: #fff; display: grid; place-items: center; }
+.art .glyph { width: 40px; height: 40px; stroke-width: 1.6; }
+
+.card, .feature, .srow, .bk, .hostcard, .slot { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.card:active, .feature:active, .bk:active, .hostcard:active, .slot:active { transform: scale(.97); }
+
+.card { display: block; background: var(--surface); border-radius: var(--r-card); overflow: hidden; text-align: left; }
+.feature { display: block; width: 100%; background: var(--surface); border-radius: var(--r-card); overflow: hidden; text-align: left; }
+.feature .art { height: 220px; padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; }
+.feature .art .glyph { position: absolute; top: 20px; left: 20px; width: 32px; height: 32px; }
+.feature .art .eyebrow { color: #fff; }
+.feature .art h3 { font-family: var(--font-display); font-size: 28px; line-height: 32px; font-weight: 700; margin-top: 4px; max-width: 14ch; text-wrap: balance; }
+.feature .meta { display: flex; align-items: center; gap: 10px; padding: 12px; }
+
+.scard { width: 232px; }
+.scard .art { height: 124px; }
+.scard .body { padding: 12px 14px 14px; }
+.scard .when { font-size: 13px; font-weight: 600; color: var(--tint); }
+.scard h3 { font-size: 16px; line-height: 21px; font-weight: 600; margin-top: 2px; height: 42px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.price { font-weight: 600; font-variant-numeric: tabular-nums; }
+.meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 13px; color: var(--label-2); margin-top: 4px; }
+.dotsep::before { content: "·"; margin-right: 6px; color: var(--label-3); }
+.host-line { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--label-2); margin-top: 4px; min-width: 0; }
+.host-line span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.srow { display: flex; gap: 12px; padding: 12px; width: 100%; text-align: left; position: relative; align-items: center; }
+.srow + .srow::before { content: ""; position: absolute; top: 0; right: 0; left: 96px; border-top: .5px solid var(--sep); }
+.srow:active { transform: scale(.985); }
+.srow .art { width: 72px; height: 72px; border-radius: var(--r-thumb); flex: none; }
+.srow .art .glyph { width: 28px; height: 28px; }
+.srow h3 { font-size: 16px; line-height: 21px; font-weight: 600; }
+.srow .right { margin-left: auto; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 8px; padding-right: 4px; }
+
+.catgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+.cat { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 20px; background: var(--surface); font-weight: 600; font-size: 15px; line-height: 1.2; text-align: left; box-shadow: inset 0 0 0 2px transparent; transition: box-shadow .2s, transform .25s cubic-bezier(.2,.8,.2,1); }
+.cat:active { transform: scale(.97); }
+.cat .tile { width: 36px; height: 36px; border-radius: 10px; background: var(--g); }
+.cat[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--tint); }
+.cat .ck { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--label-3); display: grid; place-items: center; flex: none; }
+.cat[aria-pressed="true"] .ck { background: var(--tint); border-color: var(--tint); color: var(--on-tint); }
+.cat .ck .ic { width: 13px; height: 13px; stroke-width: 3; opacity: 0; }
+.cat[aria-pressed="true"] .ck .ic { opacity: 1; }
+
+/* swap card: 16 padding around a 44pt capsule button → 22 + 16 */
+.swap { margin: 0 16px; padding: 16px; border-radius: 38px; background: var(--surface); }
+.swap .eyebrow { color: var(--tint); padding-left: 4px; }
+.swap h3 { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 700; margin-top: 2px; padding-left: 4px; }
+.swap p { color: var(--label-2); font-size: 15px; line-height: 20px; margin-top: 4px; padding-left: 4px; }
+.swap-pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 20px 0 4px; }
+.swap-pair .who { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; font-size: 13px; color: var(--label-2); }
+.swap-pair .who b { font-size: 15px; color: var(--label); margin-top: 6px; }
+.swap-pair .arrows { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+.swap-pair .arrows .ic { width: 18px; height: 18px; stroke-width: 2.2; }
+.swap .btn { margin-top: 16px; height: 44px; border-radius: 22px; }
+.swap .btn.done { background: var(--tint-soft); color: var(--tint); }
+
+/* ---------- Session detail ---------- */
+.hero-art { height: calc(300px + var(--sb)); }
+.hero-art .glyph { width: 76px; height: 76px; stroke-width: 1.4; margin-top: var(--sb); }
+.detail-head { padding: 20px 16px 4px; }
+.detail-head .eyebrow { color: var(--tint); }
+.detail-head h1 { font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 700; margin-top: 4px; text-wrap: balance; }
+/* host pill: 48pt avatar 12 from the edge → 24 + 12 */
+.hostcard { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 16px 16px 0; padding: 12px 18px 12px 12px; border-radius: 36px; background: var(--surface); text-align: left; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: .5px; margin: 12px 16px 0; background: var(--sep); border-radius: var(--r-card); overflow: hidden; }
+.facts > div { background: var(--surface); padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.facts .ic { color: var(--tint); width: 20px; height: 20px; margin-top: 1px; }
+.facts small { display: block; font-size: 12px; color: var(--label-2); font-weight: 500; }
+.facts b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; margin-top: 1px; }
+.seats { margin: 16px 16px 0; }
+.seatbar { display: flex; gap: 4px; margin-top: 8px; }
+.seatbar i { flex: 1; height: 6px; border-radius: 3px; background: var(--fill); }
+.seatbar i.on { background: var(--tint); }
+.seatbar i.me { background: var(--accent); }
+.seat-cap { display: flex; justify-content: space-between; font-size: 13px; color: var(--label-2); }
+.prose { padding: 0 16px; font-size: 17px; line-height: 24px; }
+.bullets { list-style: none; margin: 0; padding: 0 16px; display: grid; gap: 12px; }
+.bullets li { display: flex; gap: 10px; font-size: 17px; line-height: 22px; }
+.bullets li .ic { color: var(--tint); width: 20px; height: 20px; stroke-width: 2.4; margin-top: 1px; }
+.trust { margin: 0 16px; background: var(--surface); border-radius: var(--r-card); overflow: hidden; }
+.trust .row .t { font-size: 15px; font-weight: 600; line-height: 20px; }
+.trust .row .s { font-size: 13px; line-height: 18px; }
+.review { width: 280px; padding: 16px; border-radius: var(--r-card); background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+.review p { font-size: 15px; line-height: 20px; }
+.review .by { display: flex; align-items: center; gap: 8px; margin-top: auto; font-size: 13px; color: var(--label-2); }
+.stars { display: inline-flex; gap: 1px; color: var(--accent); }
+.stars .ic { width: 13px; height: 13px; }
+
+/* buy bar: 8 padding around a 50pt capsule → 25 + 8 = 33 = display corner − 16 inset */
+.buybar { position: absolute; z-index: 30; left: 16px; right: 16px; bottom: 16px; height: 66px; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 22px; border-radius: var(--r-bar); }
+.buybar .grow { flex: 1; min-width: 0; }
+.buybar .p { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.buybar .p small { font-size: 15px; color: var(--label-2); font-weight: 400; }
+.buybar .s { font-size: 12px; color: var(--label-2); margin-top: 1px; }
+.buybar .btn { padding: 0 28px; }
+
+/* money split: sits 16 inside a 26 card → 10 */
+.split-wrap { padding: 16px; }
+.split { display: flex; height: 32px; border-radius: 10px; overflow: hidden; gap: 2px; font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+.split > div { display: flex; align-items: center; padding: 0 10px; white-space: nowrap; overflow: hidden; min-width: 0; }
+.split .h { flex: 70; background: var(--navy); color: #fff; }
+.split .c { flex: 25; background: var(--peri); color: #fff; }
+.split .p { flex: 5; background: var(--accent); color: var(--on-accent); padding: 0; justify-content: center; }
+.split-legend { display: grid; grid-template-columns: 70fr 25fr 5fr; gap: 2px; margin-top: 6px; font-size: 12px; color: var(--label-2); }
+.split-legend span:last-child { text-align: right; white-space: nowrap; }
+.costgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.costgrid div { padding: 8px 4px; border-radius: 10px; background: var(--fill-2); text-align: center; font-size: 11px; line-height: 14px; color: var(--label-2); }
+.costgrid b { display: block; margin-bottom: 2px; font-size: 15px; color: var(--label); font-variant-numeric: tabular-nums; }
+
+/* ---------- Bookings & ticket ---------- */
+.stack { display: grid; gap: 12px; padding: 0 16px; }
+.bk { display: flex; gap: 14px; align-items: center; width: 100%; padding: 14px; background: var(--surface); border-radius: var(--r-card); text-align: left; }
+.bk h3 { font-size: 16px; line-height: 21px; font-weight: 600; }
+.date-tile { flex: none; width: 56px; border-radius: var(--r-tile); overflow: hidden; text-align: center; background: var(--fill); }
+.date-tile .m { background: var(--tint); color: var(--on-tint); font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 3px 0; }
+.date-tile .d { font-size: 24px; line-height: 28px; font-weight: 700; padding-top: 3px; font-variant-numeric: tabular-nums; }
+.date-tile .w { font-size: 11px; color: var(--label-2); padding-bottom: 6px; font-weight: 600; }
+.empty { text-align: center; padding: 48px 32px; color: var(--label-2); display: grid; justify-items: center; gap: 8px; font-size: 15px; line-height: 20px; }
+.empty .ic { width: 48px; height: 48px; color: var(--label-3); stroke-width: 1.4; }
+.empty h3 { color: var(--label); font-size: 20px; font-weight: 600; }
+/* ticket: QR (12) sits 16 inside → 28 */
+.ticket { margin: 8px 16px 0; background: var(--surface); border-radius: 28px; overflow: hidden; }
+.ticket .art { height: 112px; padding: 16px; display: flex; align-items: flex-end; justify-content: flex-start; }
+.ticket .art .glyph { position: absolute; top: 16px; right: 16px; width: 28px; height: 28px; }
+.ticket .art h2 { font-family: var(--font-display); font-size: 22px; line-height: 27px; font-weight: 700; max-width: 20ch; }
+.ticket .tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; padding: 16px; }
+.ticket .tgrid small { display: block; font-size: 12px; color: var(--label-2); font-weight: 500; }
+.ticket .tgrid b { display: block; margin-top: 2px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.perf { position: relative; height: 20px; }
+.perf::before { content: ""; position: absolute; left: 20px; right: 20px; top: 50%; border-top: 1.5px dashed var(--sep); }
+.perf::after { content: ""; position: absolute; inset: 0 -10px; background: radial-gradient(circle at 0 50%, var(--bg) 10px, transparent 10.5px), radial-gradient(circle at 100% 50%, var(--bg) 10px, transparent 10.5px); }
+.checkin { display: flex; align-items: center; gap: 16px; padding: 4px 16px 16px; }
+.qr { width: 96px; height: 96px; flex: none; padding: 6px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 .5px var(--sep); }
+.qr svg { width: 100%; height: 100%; display: block; }
+.code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 20px; font-weight: 600; letter-spacing: .06em; }
+.sos { width: calc(100% - 32px); height: 50px; margin: 0 16px; border-radius: 25px; background: rgba(224,69,59,.12); color: var(--red); font-weight: 600; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* ---------- Host ---------- */
+/* earnings: chart bars (6) sit 20 inside → 26 */
+.earn { margin: 0 16px; padding: 20px; border-radius: var(--r-card); background: var(--surface); }
+.earn .amt { font-family: var(--font-display); font-size: 40px; line-height: 46px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.earn .sub { color: var(--label-2); font-size: 15px; line-height: 20px; margin-top: 2px; }
+.bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: end; height: 104px; margin-top: 20px; }
+.bars div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; font-size: 12px; color: var(--label-2); }
+.bars i { display: block; width: 100%; border-radius: 6px; background: color-mix(in srgb, var(--tint) 22%, transparent); }
+.bars div.now i { background: var(--accent); }
+.bars em { font-style: normal; color: var(--label); font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
+.payout { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: .5px solid var(--sep); font-size: 15px; }
+.payout b { font-variant-numeric: tabular-nums; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 16px; margin-top: 12px; }
+.kpis div { background: var(--surface); border-radius: 20px; padding: 14px; }
+.kpis b { display: block; font-family: var(--font-display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpis div > span { font-size: 13px; color: var(--label-2); }
+.hs { display: grid; gap: 12px; padding: 14px; border-radius: var(--r-card); background: var(--surface); }
+.hs h3 { font-size: 16px; font-weight: 600; }
+.hs .foot-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.hs .foot-row b { color: var(--label); font-weight: 600; }
+
+/* ---------- Profile ---------- */
+.phead { display: grid; justify-items: center; gap: 4px; padding: 4px 16px; text-align: center; }
+.phead h1 { font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 700; margin-top: 10px; }
+.phead p { color: var(--label-2); font-size: 15px; line-height: 20px; }
+.badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+.badge-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; background: var(--tint-soft); color: var(--tint); font-size: 13px; font-weight: 600; }
+.badge-pill .ic { width: 14px; height: 14px; }
+.credits { display: flex; align-items: center; gap: 14px; margin: 20px 16px 0; padding: 14px; border-radius: var(--r-card); background: var(--surface); }
+.coin { width: 48px; height: 48px; flex: none; border-radius: var(--r-tile); background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+.coin .ic { width: 26px; height: 26px; stroke-width: 2; }
+.credits b { font-family: var(--font-display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag { padding: 4px 10px; border-radius: 99px; background: var(--fill); font-size: 13px; }
+.tag.teach { background: var(--tint-soft); color: var(--tint); font-weight: 600; }
+
+/* ---------- Chat ---------- */
+.chat { display: flex; flex-direction: column; gap: 6px; padding: 8px 16px; }
+.msg { max-width: 78%; padding: 8px 14px; border-radius: 19px; background: var(--fill); font-size: 17px; line-height: 22px; align-self: flex-start; }
+.msg.me { align-self: flex-end; background: var(--tint); color: var(--on-tint); }
+.msg-day { text-align: center; font-size: 12px; color: var(--label-2); margin: 8px 0; font-weight: 600; }
+/* composer: 6 padding around a 40pt field → 20 + 6 */
+.composer { position: absolute; z-index: 30; left: 16px; right: 16px; bottom: 16px; height: 52px; display: flex; gap: 8px; align-items: center; padding: 6px 6px 6px 16px; border-radius: 26px; }
+.composer input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: transparent; font-size: 17px; }
+.send { width: 40px; height: 40px; flex: none; border-radius: 20px; background: var(--tint); color: var(--on-tint); display: grid; place-items: center; }
+.send .ic { width: 18px; height: 18px; stroke-width: 2.6; }
+
+/* ---------- Map: 28pt labels sit 10 inside → 24 ---------- */
+.mapbox { position: relative; height: 440px; margin: 0 16px; border-radius: 24px; overflow: hidden; background: var(--sea); }
+.mapbox svg { width: 100%; height: 100%; display: block; }
+.mapbox .pin { cursor: pointer; }
+.map-legend { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; }
+.map-legend span { height: 28px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 14px; background: var(--glass-strong); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 0 0 .5px var(--sep); font-size: 13px; font-weight: 600; }
+.mapbox.loading { display: grid; place-items: center; align-content: center; gap: 12px; }
+.mapbox.loading p { color: var(--label-2); font-size: 15px; }
+.pin-in { animation: pinIn .45s cubic-bezier(.3,1.4,.5,1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* ---------- Sheets: 8 from the display → 41; content 16 inside → 25 ---------- */
+.sheet-host { position: absolute; inset: 0; z-index: 70; pointer-events: none; }
+.scrim { position: absolute; inset: 0; background: rgba(32,38,56,.28); opacity: 0; transition: opacity .35s; }
+.sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: calc(100% - var(--sb) - 24px); display: flex; flex-direction: column; border-radius: var(--r-sheet); overflow: hidden; transform: translateY(calc(100% + 24px)); transition: transform .5s cubic-bezier(.32,.72,0,1); }
+.sheet-host.open { pointer-events: auto; }
+.sheet-host.open .scrim { opacity: 1; }
+.sheet-host.open .sheet { transform: none; }
+.sheet.tall { height: calc(100% - var(--sb) - 24px); }
+.grabber { flex: none; width: 36px; height: 5px; margin: 6px auto 0; border-radius: 3px; background: var(--label-3); }
+.sheet-nav { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; padding: 4px 12px 8px; }
+.sheet-nav .ttl { font-weight: 600; font-size: 17px; text-align: center; }
+.sheet-body { flex: 1; overflow-y: auto; padding-bottom: 24px; scrollbar-width: none; }
+.sheet-foot { flex: none; padding: 12px 16px 16px; }
+.sheet .group { border-radius: var(--r-sheet-in); }
+.sheet .swap { margin: 0; border-radius: var(--r-sheet-in); background: var(--surface); }
+
+.field { display: grid; gap: 4px; padding: 12px 16px; }
+.field + .field { border-top: .5px solid var(--sep); }
+.field label { font-size: 13px; color: var(--label-2); font-weight: 500; }
+.field input, .field select, .field textarea { width: 100%; padding: 0; border: 0; outline: 0; background: none; font-size: 17px; }
+.field textarea { resize: none; min-height: 72px; line-height: 22px; }
+.stepper { display: inline-flex; align-items: center; height: 32px; flex: none; overflow: hidden; border-radius: 9px; background: var(--fill); }
+.stepper button { width: 46px; height: 32px; display: grid; place-items: center; }
+.stepper button + button { border-left: .5px solid var(--sep); }
+.stepper .ic { width: 16px; height: 16px; stroke-width: 2.4; }
+.stepper button[disabled] { opacity: .3; }
+.val { min-width: 64px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.radio { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--label-3); display: grid; place-items: center; }
+.radio.on { border-color: var(--tint); background: var(--tint); color: var(--on-tint); }
+.radio .ic { width: 13px; height: 13px; stroke-width: 3.2; }
+.sum .row { min-height: 44px; padding-block: 10px; }
+.sum .total .t, .sum .total .v { font-weight: 600; color: var(--label); }
+.slotgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+.slot { padding: 12px 14px; border-radius: 18px; background: var(--surface); text-align: left; box-shadow: inset 0 0 0 2px transparent; }
+.slot b { display: block; font-size: 16px; font-weight: 600; }
+.slot span { font-size: 13px; color: var(--label-2); }
+.slot[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--tint); }
+.rstars { display: flex; justify-content: center; gap: 10px; padding: 12px 0 4px; }
+.rstars button { color: var(--fill); }
+.rstars button.on { color: var(--accent); }
+.rstars .ic { width: 38px; height: 38px; }
+.rstars button.on .ic { animation: pop2 .35s cubic-bezier(.3,1.6,.5,1); }
+.done-wrap { display: grid; justify-items: center; gap: 8px; padding: 24px 24px 16px; text-align: center; }
+.done-check { width: 72px; height: 72px; border-radius: 50%; background: var(--tint); color: var(--on-tint); display: grid; place-items: center; animation: popIn .45s cubic-bezier(.2,1.3,.4,1) both; }
+.done-check .ic { width: 36px; height: 36px; stroke-width: 3; }
+.done-check path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw .4s .2s ease-out forwards; }
+.done-wrap h2 { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 700; margin-top: 8px; }
+.done-wrap p { color: var(--label-2); font-size: 15px; line-height: 20px; max-width: 30ch; }
+.proc { display: grid; justify-items: center; gap: 16px; padding: 36px 24px 32px; text-align: center; }
+.proc h2 { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+.proc p { margin-top: -10px; color: var(--label-2); font-size: 15px; }
+
+/* ---------- Notification banner (38pt icon, 14 padding → 10 + 14) & toast ---------- */
+.banner { position: absolute; z-index: 90; left: 8px; right: 8px; top: calc(var(--sb) + 4px); display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 24px; text-align: left; transform: translateY(calc(-100% - var(--sb) - 30px)); transition: transform .55s cubic-bezier(.32,.72,0,1); }
+.banner.show { transform: none; }
+.banner .appic { width: 38px; height: 38px; flex: none; border-radius: 10px; background: var(--navy); color: #fff; display: grid; place-items: center; }
+.banner .appic svg { width: 26px; height: 26px; }
+.banner .top { display: flex; justify-content: space-between; font-size: 13px; color: var(--label-2); }
+.banner b { display: block; margin-top: 1px; font-size: 15px; font-weight: 600; }
+.banner p { margin-top: 1px; font-size: 15px; line-height: 20px; }
+.toast { position: absolute; z-index: 95; left: 50%; top: calc(var(--sb) + 8px); height: 44px; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 8px; padding: 0 18px; border-radius: 22px; color: var(--label); font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: translate(-50%, calc(-100% - var(--sb) - 40px)); transition: transform .45s cubic-bezier(.32,.72,0,1); }
+.toast.show { transform: translate(-50%, 0); }
+.toast .ic { width: 18px; height: 18px; flex: none; color: var(--tint); }
+
+/* ---------- Welcome & onboarding (24 margins; 50pt capsule 24 from the display → 49) ---------- */
+.onb { position: absolute; inset: 0; z-index: 85; display: flex; flex-direction: column; background: var(--bg); transition: opacity .35s, transform .35s; }
+.onb.out { opacity: 0; transform: scale(1.03); pointer-events: none; }
+.onb-step { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: calc(var(--sb) + 8px) 24px 24px; overflow-y: auto; }
+.onb-step.anim { animation: fadeIn .35s ease both; }
+.onb-back { align-self: flex-start; height: 44px; margin-left: -8px; display: inline-flex; align-items: center; color: var(--tint); font-size: 17px; }
+.onb-back .ic { width: 24px; height: 24px; stroke-width: 2.4; }
+.welcome { align-items: center; text-align: center; }
+.app-icon { width: 88px; height: 88px; margin-top: 48px; border-radius: 20px; background: var(--navy); color: #fff; display: grid; place-items: center; }
+.app-icon svg { width: 60px; height: auto; }
+.onb h1 { font-family: var(--font-display); font-size: 34px; line-height: 41px; font-weight: 700; margin-top: 24px; }
+.onb h1 span { color: var(--tint); }
+.features { display: grid; gap: 28px; max-width: 340px; margin-top: 44px; text-align: left; }
+.features div { display: flex; gap: 16px; align-items: flex-start; }
+.features .ic { width: 34px; height: 34px; flex: none; color: var(--tint); stroke-width: 1.7; }
+.features b { display: block; font-size: 17px; line-height: 22px; font-weight: 600; }
+.features span { display: block; margin-top: 2px; color: var(--label-2); font-size: 15px; line-height: 20px; }
+.onb h2 { font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 700; margin-top: 4px; text-wrap: balance; }
+.onb .lead { margin-top: 8px; color: var(--label-2); font-size: 17px; line-height: 22px; }
+.onb .grow { flex: 1; }
+.onb .actions { display: grid; gap: 4px; width: 100%; padding-top: 16px; }
+.onb .actions .nav-btn { height: 44px; text-align: center; }
+.onb .catgrid { padding: 0; margin-top: 24px; }
+.onb-ask { flex: 1; display: grid; place-items: center; align-content: center; gap: 12px; text-align: center; }
+.onb-ask .ic { width: 64px; height: 64px; color: var(--tint); stroke-width: 1.5; }
+.radius-big { margin-top: 32px; text-align: center; font-family: var(--font-display); font-size: 64px; font-weight: 700; color: var(--tint); font-variant-numeric: tabular-nums; }
+.radius-big small { font-size: 22px; font-weight: 600; color: var(--label-2); }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--tint) var(--p, 50%), var(--fill) var(--p, 50%)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2), 0 0 0 .5px rgba(0,0,0,.06); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--fill); }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--tint); }
+input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.range-scale { display: flex; justify-content: space-between; font-size: 13px; color: var(--label-2); }
+.preview-card { display: flex; gap: 12px; align-items: center; margin-top: 24px; padding: 14px; border-radius: var(--r-card); background: var(--surface); }
+.preview-card .tile { width: 40px; height: 40px; border-radius: var(--r-tile); background: var(--tint-soft); color: var(--tint); }
+
+/* ---------- Launch screen, placeholders, activity indicator ---------- */
+.splash { position: absolute; inset: 0; z-index: 120; display: grid; place-items: center; background: var(--bg); transition: opacity .4s ease; }
+.splash.out { opacity: 0; pointer-events: none; }
+.splash-in { display: grid; justify-items: center; gap: 16px; }
+.splash-mark { width: 96px; height: 96px; border-radius: 22px; background: var(--navy); color: #fff; display: grid; place-items: center; animation: popIn .55s cubic-bezier(.2,1.2,.4,1) both; }
+.splash-mark svg { width: 64px; height: auto; }
+.splash-word { font-family: var(--font-brand); font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--label); animation: fadeIn .45s .15s both; }
+.sk { display: block; border-radius: 8px; background: var(--fill); animation: skPulse 1s ease-in-out infinite alternate; }
+.sk-line { height: 12px; }
+.sk-title { width: 170px; height: 34px; margin-top: 8px; }
+.sk-hero { height: calc(300px + var(--sb)); border-radius: 0; }
+.sk-card { height: 290px; border-radius: var(--r-card); }
+.sk-tile { width: 232px; height: 220px; flex: none; border-radius: var(--r-card); }
+.sk-row { display: flex; gap: 12px; align-items: center; padding: 12px; }
+.sk-thumb { width: 72px; height: 72px; flex: none; border-radius: var(--r-thumb); }
+.activity { position: relative; display: inline-block; width: 28px; height: 28px; }
+.activity i { position: absolute; left: 50%; top: 0; width: 3px; height: 30%; margin-left: -1.5px; border-radius: 2px; background: var(--label-2); transform-origin: 50% 166.67%; animation: spoke .8s linear infinite; }
+.activity.big { width: 40px; height: 40px; }
+.activity.big i { width: 4px; margin-left: -2px; }
+
+/* ---------- Motion (purposeful only) ---------- */
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes popIn { from { opacity: 0; transform: scale(.6); } }
+@keyframes pop2 { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes tabBounce { 0% { transform: none; } 35% { transform: translateY(-3px) scale(1.1); } 70% { transform: translateY(1px) scale(.97); } 100% { transform: none; } }
+@keyframes squish { 0% { transform: none; } 35% { transform: scaleX(1.15) scaleY(.93); } 100% { transform: none; } }
+@keyframes pinIn { from { opacity: 0; transform: translateY(-8px) scale(.5); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes skPulse { to { opacity: .5; } }
+@keyframes spoke { from { opacity: 1; } to { opacity: .12; } }
+.view.enter .bars i { animation: grow .8s cubic-bezier(.2,.9,.2,1) both .1s; transform-origin: bottom; }
+.view.enter .bars div:nth-child(2) i { animation-delay: .16s; }
+.view.enter .bars div:nth-child(3) i { animation-delay: .22s; }
+.view.enter .bars div:nth-child(4) i { animation-delay: .28s; }
+#results .srow { animation: fadeIn .25s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* ---------- Depth: elevation, light, tilt ---------- */
+.group, .card, .bk, .hs, .earn, .kpis div, .credits, .review, .hostcard, .facts, .trust, .swap, .preview-card, .mapbox, .onb .cat, .catgrid .cat { box-shadow: var(--e1); }
+.feature, .ticket { box-shadow: var(--e2); }
+.cat[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--tint), var(--e1); }
+.sheet .group, .sheet .swap { box-shadow: none; }
+/* session art is lit from the top left; its glyph floats above the surface */
+.art { background: radial-gradient(130% 100% at 12% 0%, color-mix(in srgb, var(--g) 72%, #fff) 0%, var(--g) 58%, color-mix(in srgb, var(--g) 82%, #000) 100%); }
+.art .glyph { filter: drop-shadow(0 8px 12px rgba(0,0,0,.3)); transform: translate(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 6px)); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+/* 3D tilt (pointer) and press-in (touch) */
+.feature, .scard, .bk, .ticket { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--s, 1)); transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s; }
+.tilting { --s: 1.005; box-shadow: var(--e2); transition-duration: .25s, .4s; }
+.tilting .art .glyph { transition-duration: .15s; }
+.feature:active, .scard:active, .bk:active, .ticket:active { --s: .97; box-shadow: var(--e1); }
+.card, .feature, .bk, .ticket { position: relative; overflow: visible; }
+.card > .art, .feature > .art { border-radius: var(--r-card) var(--r-card) 0 0; }
+.ticket > .art { border-radius: 28px 28px 0 0; }
+.rail { padding-top: 4px; padding-bottom: 24px; margin-bottom: -16px; }
+
+/* featured carousel: the centred card comes forward */
+.carousel { display: flex; gap: 12px; overflow-x: auto; padding: 4px 24px 26px; margin-bottom: -14px; scroll-snap-type: x mandatory; scroll-padding: 0 24px; scrollbar-width: none; }
+.carousel::-webkit-scrollbar { display: none; }
+.carousel .slide { flex: 0 0 100%; scroll-snap-align: center; transform: scale(var(--k, 1)); opacity: var(--o, 1); transition: transform .12s linear, opacity .12s linear; }
+.dots { display: flex; justify-content: center; gap: 7px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--label-3); transition: background .3s, width .3s, border-radius .3s; }
+.dots i.on { width: 20px; border-radius: 4px; background: var(--tint); }
+
+/* sheets push the screen back into a card */
+.app { background: #0F121C; }
+.views { transform-origin: 50% 0; transition: transform .5s cubic-bezier(.32,.72,0,1), border-radius .5s, filter .5s; }
+.app.sheet-open .views { transform: translateY(calc(var(--sb) + 4px)) scale(.92); border-radius: 33px; overflow: hidden; filter: brightness(.85); }
+.app.sheet-open .tabbar { opacity: 0; transform: translateY(24px); }
+.tabbar { transition: transform .45s cubic-bezier(.32,.72,0,1), opacity .3s, left .35s, right .35s, height .35s, border-radius .35s; }
+
+/* session page: details rise over the header as a layered panel */
+.detail-body { position: relative; z-index: 1; margin-top: -30px; padding-top: 6px; border-radius: 30px 30px 0 0; background: var(--bg); box-shadow: 0 -10px 30px rgba(32,38,56,.1); }
+.hero-art .glyph { filter: drop-shadow(0 14px 22px rgba(0,0,0,.32)); }
+.lt { transform-origin: left bottom; }
+
+/* ---------- Ribbon tags ---------- */
+.ribbon { position: absolute; z-index: 3; top: 14px; right: 0; --rb: var(--navy); --rb-fg: #fff; filter: drop-shadow(0 2px 3px rgba(32,38,56,.25)); pointer-events: none; }
+.ribbon .rb { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px 0 15px; background: var(--rb); color: var(--rb-fg); font-size: 12px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 8px 50%); }
+.ribbon .rb .ic { width: 12px; height: 12px; stroke-width: 2.8; }
+.ribbon.hot { --rb: var(--amber); --rb-fg: var(--ink); }
+.ribbon.soft { --rb: color-mix(in srgb, #6679B8 82%, #202638); }
+.ribbon.mute { --rb: color-mix(in srgb, #202638 70%, #E9ECF6); }
+.ribbon.fold { right: -6px; }
+.ribbon.fold::after { content: ""; position: absolute; right: 0; top: 100%; width: 6px; height: 6px; background: color-mix(in srgb, var(--rb) 55%, #000); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.ribbon.inline { position: relative; top: auto; right: auto; display: inline-block; }
+.ribbon.inline .rb { padding: 0 15px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%, 8px 50%); }
+.feature > .ribbon { top: 20px; }
+.srow .ribbon { top: auto; bottom: 14px; }
+.detail-head { position: relative; }
+.detail-head .ribbon { top: 22px; }
+.bk .ribbon { top: auto; bottom: 14px; }
+.earn { position: relative; }
+.earn .ribbon { top: 20px; }
+.ticket > .ribbon { top: 18px; }
+@media (prefers-reduced-motion: reduce) { .carousel .slide { transform: none; opacity: 1; } }
+
+/* ---------- Mobile-first interaction ---------- */
+.feature, .scard, .srow, .bk, .ticket, .hostcard, .cat { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.pressing { --s: .97; }
+.carousel .slide { transform: perspective(900px) rotateY(var(--r, 0deg)) scale(var(--k, 1)); }
+.scroll.ptr { overscroll-behavior-y: none; }
+.ptr-ind { position: absolute; z-index: 15; left: 50%; top: calc(var(--sb) + 56px); margin-left: -18px; opacity: 0; pointer-events: none; }
+/* scroll-driven: content rises in as it enters; rail cards grow toward the middle */
+@supports (animation-timeline: view()) {
+  .scroll .group, .scroll .swap, .scroll .hs, .scroll .earn, .scroll .kpis > div, .scroll .credits, .scroll .trust, .scroll .facts, .scroll .stack > .bk, .scroll .review, .scroll .mapbox {
+    animation: rise-in linear both; animation-timeline: view(); animation-range: entry 0% entry 40%;
+  }
+  .rail > .card { animation: rail-focus linear both; animation-timeline: view(inline); animation-range: cover 0% cover 100%; }
+  @keyframes rise-in { from { opacity: .3; translate: 0 28px; scale: .96; } }
+  @keyframes rail-focus { 0% { scale: .9; opacity: .55; } 28%, 72% { scale: 1; opacity: 1; } 100% { scale: .9; opacity: .55; } }
+}
+/* long-press context menu */
+.ctx { position: absolute; inset: 0; z-index: 88; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: calc(var(--sb) + 24px) 24px 24px; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.ctx.open { opacity: 1; pointer-events: auto; }
+.ctx-bg { position: absolute; inset: 0; background: rgba(32,38,56,.22); -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); }
+.ctx-card { position: relative; overflow: hidden; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--e3); transform: scale(.9); transition: transform .45s cubic-bezier(.3,1.35,.5,1); }
+.ctx.open .ctx-card { transform: none; }
+.ctx-card .art { height: 150px; }
+.ctx-info { padding: 14px 16px 16px; }
+.ctx-info .when { font-size: 13px; font-weight: 600; color: var(--tint); }
+.ctx-info h3 { margin-top: 2px; font-family: var(--font-display); font-size: 20px; line-height: 25px; font-weight: 700; }
+.ctx-menu { position: relative; width: 250px; border-radius: 20px; overflow: hidden; transform-origin: 20px 0; transform: scale(.5); opacity: 0; transition: transform .4s cubic-bezier(.3,1.3,.5,1) .04s, opacity .2s .04s; }
+.ctx.open .ctx-menu { transform: none; opacity: 1; }
+.ctx-item { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 46px; padding: 0 16px; font-size: 17px; text-align: left; }
+.ctx-item + .ctx-item { border-top: .5px solid var(--sep); }
+.ctx-item .ic { width: 20px; height: 20px; }
+.ctx-item:active { background: var(--fill-2); }
+.ctx-item.on .ic { color: var(--accent); }
+.panel .hint { font-size: 13px; line-height: 1.45; color: var(--label-2); margin-top: -12px; }
+@media (hover: none) { .tilting { --s: 1; } }
+
+/* ---------- Brand mark motion ---------- */
+.brand .mark svg { width: 32px; height: auto; }
+.banner .appic svg { width: 26px; height: auto; }
+.logo-draw { overflow: visible; }
+.logo-draw .ld-line { fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .9s .2s cubic-bezier(.6,0,.2,1) forwards; }
+.logo-draw .ld-fill { fill: currentColor; opacity: 0; animation: ldFill .45s .95s ease-out forwards; }
+@keyframes ldFill { to { opacity: 1; } }
+.logo-loader { width: 46px; height: auto; overflow: visible; }
+.logo-loader.big { width: 72px; }
+.logo-loader.pull { width: 36px; }
+.logo-loader path { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+.logo-loader .ll-track { stroke: var(--fill); }
+.logo-loader .ll-draw { stroke: var(--tint); stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.logo-loader .ll-run { stroke: var(--tint); stroke-dasharray: .2 .8; animation: llRun 1.3s linear infinite; }
+.logo-loader.pull .ll-draw { opacity: 1; }
+.logo-loader.pull .ll-run { opacity: 0; }
+.ptr-ind.spin .logo-loader .ll-draw { opacity: 0; }
+.ptr-ind.spin .logo-loader .ll-run { opacity: 1; }
+@keyframes llRun { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1; } }
+@media (prefers-reduced-motion: reduce) { .logo-draw .ld-line { stroke-dashoffset: 0; } .logo-draw .ld-fill { opacity: 1; } }
+
+/* ---------- Session photos ---------- */
+.art.photo { background: var(--g); }
+.art.photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: translate(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -6px)) scale(1.05); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.tilting .art.photo > img { transition-duration: .25s; }
+.art.photo > :not(img) { position: relative; z-index: 2; }
+.art.photo::after { content: ""; position: absolute; inset: auto 0 0; height: 60%; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(20,24,40,0) 0%, rgba(20,24,40,.5) 100%); }
+/* where text sits on the photo the fade is deeper, so white type stays above 4.5:1 */
+.feature .art.photo::after, .ticket .art.photo::after { height: 100%; background: linear-gradient(180deg, rgba(20,24,40,0) 0%, rgba(20,24,40,.25) 18%, rgba(20,24,40,.74) 40%, rgba(20,24,40,.92) 100%); }
+.feature .art.photo, .ticket .art.photo { color: #fff; }
+.hero-art.photo::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(20,24,40,.45) 0%, rgba(20,24,40,0) 32%); }
+.srow .art.photo, .scard .art.photo { box-shadow: inset 0 0 0 .5px rgba(0,0,0,.06); }
+
+/* Safari: keep each photo inside its own layer and lift ribbons above it */
+.art { isolation: isolate; z-index: 0; }
+.ribbon { z-index: 5; transform: translateZ(0); -webkit-transform: translateZ(0); }
+</style>
+
+</head>
+<body>
+<div class="stage">
+  <aside class="panel" aria-label="About this prototype">
+    <div class="brand"><span class="mark" id="panelMark"></span><b>skillswap</b></div>
+    <h1>Learn by sharing what you know.</h1>
+    <p class="lede">A hyperlocal app for small-group, in-person skill sessions in Mumbai. Book verified hosts nearby, pay per session, or teach your own skill and earn.</p>
+    <div class="proof">
+      <div><b>83.6%</b><span>would definitely or probably use it</span></div>
+      <div><b>77.6%</b><span>held back by cost, distance or timing</span></div>
+      <div><b>56.7%</b><span>check ratings and reviews before booking</span></div>
+    </div>
+    <p class="src">From the SkillSwap survey, 67 responses.</p>
+    <p class="hint">Designed for phones. Open the link on a phone to swipe from the left edge to go back, pull down on Discover to refresh, drag sheets down to close them and press on a card to tilt it. Long-press any session for quick actions, which also works here with the mouse.</p>
+    <div class="tour" id="tour">
+      <button data-act="onboard"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Onboarding</button>
+      <button data-act="go" data-v="session:s11">Book a session</button>
+      <button data-act="tab" data-v="explore">Map</button>
+      <button data-act="go" data-v="booking:b1">Ticket &amp; safety</button>
+      <button data-act="tab" data-v="host">Host dashboard</button>
+    </div>
+  </aside>
+
+  <div class="device">
+    <div class="app" id="app">
+      <div class="statusbar" id="statusbar"><span id="clock">9:41</span><span class="isl"></span><span class="sys">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.1-1.2C13.2 1.6 10.7.6 8 .6S2.8 1.6.9 3.4L2 4.6c1.6-1.5 3.7-2.4 6-2.4zm0 3.3c1.4 0 2.7.5 3.7 1.4l1.1-1.2C11.5 4.5 9.8 3.9 8 3.9s-3.5.6-4.8 1.8l1.1 1.2C5.3 6 6.6 5.5 8 5.5zm0 3.3c-.6 0-1.1.2-1.5.6L8 11l1.5-1.6c-.4-.4-.9-.6-1.5-.6z"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".4"/></svg>
+      </span></div>
+      <div class="views" id="views"></div>
+      <nav class="tabbar glass lens" id="tabbar" aria-label="Main"><span class="tab-drop" id="tabDrop"></span><div id="tabs" style="display:contents"></div></nav>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lgDefs"></defs></svg>
+      <div class="sheet-host" id="sheetHost"><div class="scrim" data-act="closeSheet"></div><div class="sheet glass strong" id="sheet" role="dialog" aria-modal="true"></div></div>
+      <div class="ctx" id="ctx" role="dialog" aria-modal="true" aria-label="Session actions"></div>
+      <button class="banner glass lens strong" id="banner" data-act="banner"></button>
+      <div class="toast glass strong" id="toast" role="status" aria-live="polite"></div>
+      <div id="onbHost"></div>
+      <div class="splash" id="splash" aria-hidden="true">
+        <div class="splash-in">
+          <div class="splash-mark" id="splashMark"></div>
+          <div class="splash-word">skillswap</div>
+        </div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+/* =================== Icons =================== */
+const P = {
+  discover: '<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+  explore: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  host: '<rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M12 16v4M8 20h8M7.5 12.5l3-3 2 2 4-4"/>',
+  profile: '<circle cx="12" cy="8.2" r="4"/><path d="M4.5 20.5c.6-3.8 3.7-6.3 7.5-6.3s6.9 2.5 7.5 6.3"/>',
+  search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l4.5 4.5"/>',
+  star: '<path fill="currentColor" stroke="none" d="M12 2.8l2.75 5.7 6.25.8-4.6 4.3 1.2 6.2L12 16.8l-5.6 3 1.2-6.2L3 9.3l6.25-.8z"/>',
+  verified: '<path fill="currentColor" stroke="none" d="M12 1.8l2.5 1.9 3.1-.2 1 3 2.6 1.8-1 2.9 1 2.9-2.6 1.8-1 3-3.1-.2L12 22.2l-2.5-1.9-3.1.2-1-3-2.6-1.8 1-2.9-1-2.9 2.6-1.8 1-3 3.1.2z"/><path d="M8.2 12.2l2.6 2.6 5-5.2" style="stroke:var(--on-tint)" stroke-width="2.2"/>',
+  pin: '<path d="M12 21s-7-6-7-11.3a7 7 0 0 1 14 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.3 2"/>',
+  people: '<circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c.4-3.4 3-5.7 6.2-5.7s5.8 2.3 6.2 5.7"/><circle cx="17" cy="9" r="2.6"/><path d="M16.8 14.2c2.6.1 4.3 2 4.6 4.8"/>',
+  rupee: '<path d="M6.5 4h11M6.5 8.5h11M9.5 4c3.4 0 5.4 1.7 5.4 4.5S12.9 13 9.5 13H7.2l7.8 7.5"/>',
+  shield: '<path d="M12 2.8l7.5 2.8v5.8c0 4.8-3.2 8.3-7.5 9.8-4.3-1.5-7.5-5-7.5-9.8V5.6z"/><path d="M8.6 12l2.4 2.4 4.4-4.6"/>',
+  chevR: '<path d="M9 5l7 7-7 7"/>',
+  chevL: '<path d="M15 4.5L7.5 12l7.5 7.5"/>',
+  chevD: '<path d="M6 9l6 6 6-6"/>',
+  arrowUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2z"/><path d="M10 21h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  heart: '<path d="M12 20s-7.4-4.4-9.1-9C1.8 7.6 4.2 4.5 7.4 4.5c2 0 3.5 1 4.6 2.6 1.1-1.6 2.6-2.6 4.6-2.6 3.2 0 5.6 3.1 4.5 6.5C19.4 15.6 12 20 12 20z"/>',
+  heartF: '<path fill="currentColor" d="M12 20s-7.4-4.4-9.1-9C1.8 7.6 4.2 4.5 7.4 4.5c2 0 3.5 1 4.6 2.6 1.1-1.6 2.6-2.6 4.6-2.6 3.2 0 5.6 3.1 4.5 6.5C19.4 15.6 12 20 12 20z"/>',
+  message: '<path d="M4 5.5h16v11H9.5L4 20.5z"/><path d="M8 10h8M8 13h5"/>',
+  share: '<path d="M12 3.5v11M8 7.2l4-3.7 4 3.7"/><path d="M6 11H5v9.5h14V11h-1"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  swap: '<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',
+  gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5M12 8c-1.8-3.8-6-3.5-5.2-.8.5 1.5 5.2.8 5.2.8zm0 0c1.8-3.8 6-3.5 5.2-.8-.5 1.5-5.2.8-5.2.8z"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
+  upi: '<path d="M7 4l-3 16M13 4l-3 16"/><path d="M14 8l6 4-8 6"/>',
+  nav: '<path d="M20.5 3.5l-6.3 17-3.2-7-7-3.2z"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  sos: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+  phone: '<path d="M5.5 3.5h3.5l1.5 4.2-2.2 1.6a12 12 0 0 0 6.4 6.4l1.6-2.2 4.2 1.5v3.5c0 1-.8 1.8-1.8 1.8C10.5 20.3 3.7 13.5 3.7 5.3c0-1 .8-1.8 1.8-1.8z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.6 5.7 3.6 9s-1.1 6.3-3.6 9c-2.5-2.7-3.6-5.7-3.6-9S9.5 5.7 12 3z"/>',
+  sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  bolt: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  wallet: '<path d="M4 7.5V18a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2 2 2 0 0 1 2-2h12"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.2-2.5 3.9M12 17.3v.2"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.4L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.6 4.4L20 15.5M20 20v-4.5h-4.5"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  live: '<circle cx="12" cy="12" r="3"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/>',
+  idcard: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.5-1.6 1.7-2.5 3.2-2.5s2.7.9 3.2 2.5M14.5 10h4M14.5 13.5h3"/>',
+  award: '<circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.4L7 21l5-2.6 5 2.6-1.6-7.6"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
+  /* categories */
+  business: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.2c0-.7.5-1.2 1.2-1.2h3.6c.7 0 1.2.5 1.2 1.2V7M3 12.5h18M10.5 12.5v2h3v-2"/>',
+  music: '<path d="M9 18V6l11-2.5v12"/><circle cx="6.3" cy="18" r="2.8"/><circle cx="17.3" cy="15.5" r="2.8"/><path d="M9 10l11-2.5"/>',
+  cooking: '<path d="M7 13.8a4 4 0 0 1-.6-7.9 5.5 5.5 0 0 1 10.6-.3 4 4 0 0 1 .6 8V20H7z"/><path d="M7 16.5h10.6"/>',
+  design: '<path d="M12 3.5l7 9-7 8-7-8z"/><circle cx="12" cy="12.5" r="1.8"/><path d="M12 3.5v7.2"/>',
+  photo: '<path d="M3.5 8h3.5l2-2.8h6L17 8h3.5v12h-17z"/><circle cx="12" cy="13.5" r="3.6"/>',
+  fitness: '<path d="M3 12.5h4l2.2-4.5 3.6 9 2.4-4.5H21"/>',
+  art: '<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2s-.9-1.5-.9-2.4 1-1.6 2-1.6h2.3A3.7 3.7 0 0 0 21 11.3C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor"/><circle cx="10" cy="7.2" r="1.1" fill="currentColor"/><circle cx="15" cy="7.2" r="1.1" fill="currentColor"/>',
+  fashion: '<circle cx="6" cy="7" r="2.7"/><circle cx="6" cy="17" r="2.7"/><path d="M8.3 8.5L20 18M8.3 15.5L20 6"/>',
+  language: '<path d="M3.5 4.5h11v8H8l-4.5 3.5z"/><path d="M14.5 9h6v8.5L17 15h-6v-2.5"/>',
+  beauty: '<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
+const LOGO_D = 'M95.8483 0C96.7838 0.376364 105.721 9.73959 107.027 11.1125C103.7 14.4079 100.399 17.7312 97.1268 21.0824C95.5381 22.692 93.7217 24.6262 92.0705 26.0962C101.862 26.0544 109.971 24.2411 117.725 32.2132C122.945 37.5789 125.916 44.5511 125.996 52.0644C126.127 59.8467 123.118 67.3493 117.654 72.8533C112.325 78.2359 105.091 81.2646 97.5447 81.2728C92.1173 81.2874 86.7944 79.767 82.1825 76.8843C78.7976 74.7631 76.2437 71.9568 73.4497 69.1371L66.1451 61.7659L38.6991 34.0839C35.7582 31.1513 32.8581 29.366 28.5784 29.4133C25.0856 29.4202 21.7425 30.8424 19.3017 33.3593C14.546 38.2697 14.3701 46.5821 19.2535 51.4993C19.983 52.234 21.3975 53.2241 22.453 53.3452C25.1731 53.657 28.1256 53.3287 30.8872 53.2236L43.7931 52.8521C47.1613 52.7737 50.3969 53.48 52.8842 55.9101C55.0119 58.0091 56.2193 60.8773 56.238 63.8774C56.2691 70.37 51.4986 73.0878 47.5471 77.4042C46.9724 78.0321 46.3191 78.6351 45.7159 79.2406L30.0686 95C29.4737 94.6277 27.1349 92.1883 26.5026 91.549L19.053 84.0201C19.8692 82.818 24.3169 78.3756 25.5922 77.1579C28.1063 74.7571 31.4609 71.0264 34.009 68.8966C31.0393 68.8195 27.6583 69.1446 24.616 69.165C18.4186 69.2063 12.9589 67.3734 8.48278 62.9158C3.0657 57.527 0.0116405 50.1802 0.000414714 42.5104C-0.0405907 34.8556 2.96076 27.5025 8.33528 22.0914C13.8319 16.5068 20.9617 13.7326 28.7232 13.7051C33.8932 13.6865 38.9694 15.0954 43.4008 17.7786C47.0399 20.0158 49.6198 22.8596 52.6073 25.8664L60.3763 33.6934L87.1281 60.6802C90.1123 63.6664 92.9702 65.6243 97.3763 65.5824C105.78 65.5021 111.797 57.713 110.005 49.4787C109.273 46.1025 107.186 42.7093 103.716 41.6884C102.188 41.3262 98.7873 41.6408 97.0629 41.6914L83.1523 42.1411C79.0923 42.2475 76.1704 41.8857 72.9882 38.9149C70.9208 36.9853 69.7639 33.7926 69.7561 30.9707C69.7452 28.7961 70.3782 26.6678 71.5725 24.8565C72.9835 22.6844 78.2597 17.6703 80.26 15.6697L95.8483 0Z';
+const LOGO = `<svg viewBox="0 0 126 95" fill="currentColor" aria-hidden="true"><path d="${LOGO_D}"/></svg>`;
+/* outline traces itself, then the mark fills in */
+const logoDraw = () => `<svg class="logo-draw" viewBox="-4 -4 134 103" aria-hidden="true"><path class="ld-line" pathLength="1" d="${LOGO_D}"/><path class="ld-fill" d="${LOGO_D}"/></svg>`;
+/* brand loader: light runs around the outline */
+const logoLoader = (cls = '') => `<svg class="logo-loader ${cls}" viewBox="-6 -6 138 107" role="progressbar" aria-label="Loading"><path class="ll-track" pathLength="1" d="${LOGO_D}"/><path class="ll-draw" pathLength="1" d="${LOGO_D}"/><path class="ll-run" pathLength="1" d="${LOGO_D}"/></svg>`;
+
+/* =================== Data =================== */
+const CATS = {
+  business: { name: 'Business', long: 'Business & entrepreneurship', g: 'var(--cat-c)' },
+  music:    { name: 'Dance & music', long: 'Dance, music & performing arts', g: 'var(--cat-a)' },
+  cooking:  { name: 'Cooking', long: 'Cooking & baking', g: 'var(--cat-b)' },
+  design:   { name: 'Design', long: 'Digital skills & design software', g: 'var(--cat-a)' },
+  photo:    { name: 'Photography', long: 'Photography & videography', g: 'var(--cat-c)' },
+  fitness:  { name: 'Fitness', long: 'Fitness, yoga & wellness', g: 'var(--cat-b)' },
+  art:      { name: 'Art & crafts', long: 'Art, painting & crafts', g: 'var(--cat-a)' },
+  fashion:  { name: 'Fashion', long: 'Fashion, styling & sewing', g: 'var(--cat-b)' },
+  language: { name: 'Languages', long: 'Languages & communication', g: 'var(--cat-c)' },
+  beauty:   { name: 'Beauty', long: 'Beauty, grooming & makeup', g: 'var(--cat-b)' }
+};
+const fgOf = () => '#FFFFFF';
+const HOSTS = {
+  h1: { name: 'Kabir Shah', cat: 'design', area: 'Andheri West', rating: 4.9, reviews: 86, learners: 214, since: 'Mar 2026', bio: '3D generalist at an animation studio for six years. I keep sessions small so everyone gets to drive the software.', creds: ['Portfolio of 40+ studio projects', 'Demo session approved'], color: '#213876' },
+  h2: { name: 'Meher Kapoor', cat: 'art', area: 'Bandra West', rating: 4.8, reviews: 132, learners: 390, since: 'Jan 2026', bio: 'Studio potter. Runs a small wheel studio off Pali Hill and teaches first-timers every week.', creds: ['Diploma in ceramic arts', 'Studio inspected'], color: '#6679B8' },
+  h3: { name: 'Rohan Iyer', cat: 'photo', area: 'Bandra West', rating: 4.9, reviews: 201, learners: 512, since: 'Dec 2025', bio: 'Street and documentary photographer. Has walked every lane of Bandra at golden hour.', creds: ['Published photojournalist', 'Demo session approved'], color: '#213876' },
+  h4: { name: "Tara D'Souza", cat: 'music', area: 'Juhu', rating: 4.7, reviews: 64, learners: 188, since: 'Apr 2026', bio: 'Salsa and bachata instructor. Believes nobody has two left feet, only shy ones.', creds: ['8 years teaching Latin dance', 'Venue verified'], color: '#6679B8' },
+  h5: { name: 'Neel Joshi', cat: 'business', area: 'Lower Parel', rating: 4.8, reviews: 45, learners: 120, since: 'May 2026', bio: 'Early-stage founder and angel investor. Has read more than a thousand pitch decks.', creds: ['Founder, two funded startups', 'Identity verified'], color: '#213876' },
+  h6: { name: 'Ananya Rao', cat: 'cooking', area: 'Dadar', rating: 5.0, reviews: 38, learners: 96, since: 'Jun 2026', bio: 'Home baker turned micro-bakery owner. Sourdough is her love language.', creds: ['FSSAI-registered kitchen', 'Demo session approved'], color: '#6679B8' },
+  h7: { name: 'Zoya Merchant', cat: 'beauty', area: 'Khar West', rating: 4.8, reviews: 77, learners: 230, since: 'Feb 2026', bio: 'Bridal and editorial makeup artist. Teaches looks you can actually do in ten minutes.', creds: ['Certified makeup artist', 'Kit hygiene checked'], color: '#6679B8' },
+  h8: { name: 'Dev Malhotra', cat: 'fitness', area: 'Powai', rating: 4.9, reviews: 110, learners: 340, since: 'Nov 2025', bio: 'Certified yoga teacher. Morning flows on a quiet terrace by the lake.', creds: ['200-hr yoga teacher training', 'First-aid certified'], color: '#213876' },
+  h9: { name: 'Sana Qureshi', cat: 'fashion', area: 'Malad West', rating: 4.7, reviews: 52, learners: 140, since: 'May 2026', bio: 'Upcycling designer. Turns wardrobe leftovers into things you will actually carry.', creds: ['Fashion design graduate', 'Venue verified'], color: '#213876' },
+  h10: { name: 'Arjun Menon', cat: 'language', area: 'Matunga', rating: 4.8, reviews: 59, learners: 175, since: 'Mar 2026', bio: 'French tutor who lived in Lyon for four years. Conversation first, grammar later.', creds: ['DELF C1 certified', 'Identity verified'], color: '#213876' },
+  h11: { name: 'Sameer Kulkarni', cat: 'music', area: 'Bandra West', rating: 4.9, reviews: 93, learners: 260, since: 'Jan 2026', bio: 'Session guitarist and freelance music producer. Patient with beginners, strict about posture.', creds: ['Trinity Grade 8, guitar', 'Demo session approved'], color: '#6679B8' },
+  h12: { name: 'Kiara Bhatt', cat: 'design', area: 'Khar West', rating: 4.8, reviews: 41, learners: 102, since: 'Jul 2026', bio: 'Social media designer for cafés and small brands. Templates, type and a calendar that sticks.', creds: ['Portfolio reviewed', 'Identity verified'], color: '#6679B8' }
+};
+const USER = { x: 35, y: 48 };
+const S = (o) => o;
+const SESSIONS = [
+  S({ id: 's11', title: 'Acoustic guitar: your first four chords', host: 'h11', cat: 'music', area: 'Bandra West', x: 36, y: 50, price: 400, dur: 1, min: 2, seats: 5, booked: 3, d: 0, h: 20, m: 0, level: 'Beginner', venue: 'Community room, St. John Baptist Rd', learn: ['Hold the guitar and pick without strain', 'Play G, C, D and Em cleanly', 'Strum a full song by the end'], bring: 'Guitars are provided. Bring your own if you have one.' }),
+  S({ id: 's1', title: 'Wheel-throwing pottery for first-timers', host: 'h2', cat: 'art', area: 'Bandra West', x: 33, y: 52.5, price: 650, dur: 2, min: 2, seats: 5, booked: 3, d: 0, h: 18, m: 30, level: 'Beginner', venue: 'Studio Mitti, Pali Hill', learn: ['Centre clay on the wheel', 'Throw a small bowl or cup', 'Trim and glaze, fired and ready in two weeks'], bring: 'Clothes that can get muddy. Aprons provided.' }),
+  S({ id: 's2', title: 'Street photography walk: light and shadow', host: 'h3', cat: 'photo', area: 'Bandra West', x: 31, y: 55.5, price: 450, dur: 2, min: 6, seats: 10, booked: 6, d: 3, h: 7, m: 0, level: 'All levels', venue: 'Meet at Bandstand promenade', learn: ['Read morning light and use shadows', 'Compose candid frames respectfully', 'Edit three keepers on your phone'], bring: 'Any camera, including a phone.' }),
+  S({ id: 's7', title: 'Everyday makeup that lasts all day', host: 'h7', cat: 'beauty', area: 'Khar West', x: 37, y: 44, price: 550, dur: 1.5, min: 2, seats: 5, booked: 2, d: 1, h: 16, m: 0, level: 'Beginner', venue: 'Zoya’s studio, 14th Road', learn: ['Prep skin for humid weather', 'A ten-minute everyday look', 'Choose products that suit your tone'], bring: 'Your own makeup bag if you have one. Testers provided.' }),
+  S({ id: 's12', title: 'Canva to Instagram: design a week of posts', host: 'h12', cat: 'design', area: 'Khar West', x: 41, y: 41, price: 350, dur: 1.5, min: 2, seats: 5, booked: 1, d: 2, h: 18, m: 0, level: 'Beginner', venue: 'Co-working lounge, Linking Road', online: true, learn: ['Build a reusable brand kit', 'Design seven posts from one template', 'Schedule a week of content'], bring: 'Laptop with a free Canva account.' }),
+  S({ id: 's4', title: 'Salsa social for absolute beginners', host: 'h4', cat: 'music', area: 'Juhu', x: 29, y: 36, price: 350, dur: 1.5, min: 6, seats: 10, booked: 7, d: 2, h: 20, m: 0, level: 'Beginner', venue: 'Dance hall, Juhu Tara Rd', learn: ['The basic step and timing', 'Two partner turns', 'Dance a full song without counting aloud'], bring: 'Comfortable shoes that turn easily.' }),
+  S({ id: 's3', title: 'Blender basics: model your first 3D object', host: 'h1', cat: 'design', area: 'Andheri West', x: 42, y: 30, price: 500, dur: 2, min: 2, seats: 5, booked: 4, d: 1, h: 19, m: 0, level: 'Beginner', venue: 'Studio desk, Lokhandwala', learn: ['Navigate the Blender interface', 'Model a stylised coffee mug', 'Light and render your first image'], bring: 'Laptop with Blender installed.' }),
+  S({ id: 's10', title: 'Café French: order, chat, get by', host: 'h10', cat: 'language', area: 'Matunga', x: 50, y: 58, price: 300, dur: 1, min: 2, seats: 5, booked: 2, d: 3, h: 18, m: 0, level: 'Beginner', venue: 'Café corner, King’s Circle', online: true, learn: ['Greetings and small talk', 'Order food and coffee', 'Ask for directions and help'], bring: 'A notebook. Coffee is on you.' }),
+  S({ id: 's5', title: 'Sourdough from scratch', host: 'h6', cat: 'cooking', area: 'Dadar', x: 45, y: 63, price: 700, dur: 2, min: 2, seats: 5, booked: 3, d: 4, h: 11, m: 0, level: 'All levels', venue: 'Ananya’s micro-bakery, Shivaji Park', learn: ['Feed and read a starter', 'Shape and score a loaf', 'Take home a starter and a baked loaf'], bring: 'Nothing. Everything is provided.' }),
+  S({ id: 's6', title: 'Pitch-deck clinic for student founders', host: 'h5', cat: 'business', area: 'Lower Parel', x: 40, y: 72, price: 400, dur: 1.5, min: 6, seats: 10, booked: 5, d: 5, h: 17, m: 0, level: 'Intermediate', venue: 'Co-working space, Senapati Bapat Marg', learn: ['The ten slides investors expect', 'Size your market without hand-waving', 'Live feedback on your own deck'], bring: 'Your deck on a laptop or phone.' }),
+  S({ id: 's8', title: 'Sunrise vinyasa on the terrace', host: 'h8', cat: 'fitness', area: 'Powai', x: 68, y: 30, price: 250, dur: 1, min: 6, seats: 10, booked: 6, d: 2, h: 6, m: 30, level: 'All levels', venue: 'Terrace studio, Hiranandani', learn: ['A full sun-salutation flow', 'Breathing that settles the mind', 'A 15-minute routine for home'], bring: 'A mat and water. Mats available on request.' }),
+  S({ id: 's9', title: 'Upcycle an old shirt into a tote', host: 'h9', cat: 'fashion', area: 'Malad West', x: 40, y: 12, price: 300, dur: 2, min: 2, seats: 5, booked: 1, d: 6, h: 15, m: 0, level: 'Beginner', venue: 'Sana’s workroom, Marve Rd', learn: ['Cut a pattern from a shirt', 'Machine-stitch straight seams', 'Finish handles and a lining'], bring: 'One old shirt. Machines provided.' }),
+  /* past sessions */
+  S({ id: 'p1', title: 'Film photography: shoot and develop', host: 'h3', cat: 'photo', area: 'Bandra West', x: 33, y: 49, price: 600, dur: 2, min: 2, seats: 5, booked: 5, d: -4, h: 17, m: 0, level: 'Beginner', venue: 'Darkroom, Chapel Rd', learn: [], bring: '' }),
+  S({ id: 'p2', title: 'Bollywood fusion basics', host: 'h4', cat: 'music', area: 'Juhu', x: 29, y: 36, price: 300, dur: 1, min: 6, seats: 10, booked: 9, d: -12, h: 19, m: 0, level: 'Beginner', venue: 'Dance hall, Juhu Tara Rd', learn: [], bring: '' })
+];
+const byId = Object.fromEntries(SESSIONS.map(s => [s.id, s]));
+const REVIEWS = {
+  h1: [['Aditi', 5, 'Kabir let us drive the whole time. I left with a render I was proud of.'], ['Varun', 5, 'Small group, lots of attention. Worth every rupee.']],
+  h2: [['Nikita', 5, 'My first bowl is wonky and I love it. Meher is incredibly patient.'], ['Harsh', 4, 'Messy, calm and fun. The studio is easy to find.']],
+  h3: [['Tanvi', 5, 'I finally understand shooting into the light. Great group.'], ['Omkar', 5, 'Rohan checks in on everyone and the route was safe and busy.']],
+  h4: [['Priya', 5, 'Came alone, left with friends and a basic step.'], ['Ishaan', 4, 'Fast paced but Tara slows down when asked.']],
+  h5: [['Rhea', 5, 'Brutally useful feedback on my deck.'], ['Kunal', 4, 'Good mix of theory and real decks.']],
+  h6: [['Mira', 5, 'Took home a loaf and a starter that is still alive.'], ['Dhruv', 5, 'Ananya explains the why behind each step.']],
+  h7: [['Sneha', 5, 'A look I actually use every day now.'], ['Pooja', 4, 'Great tips for humid weather.']],
+  h8: [['Rahul', 5, 'Best start to a weekday. The terrace is beautiful.'], ['Anjali', 5, 'Gentle for beginners, still a workout.']],
+  h9: [['Fatima', 5, 'My tote gets compliments weekly.'], ['Jay', 4, 'Machines were great. Two hours flew by.']],
+  h10: [['Neha', 5, 'I ordered a croissant in French a week later.'], ['Aman', 4, 'Relaxed and practical.']],
+  h11: [['Karan', 5, 'Played a full song in the first hour. Sameer fixes your grip early.'], ['Simran', 5, 'Small group, felt very safe and welcoming.']],
+  h12: [['Ritika', 5, 'I posted all seven designs that week.'], ['Yash', 4, 'Clear templates and smart shortcuts.']]
+};
+
+const DEFAULT = () => ({
+  onboarded: false, interests: ['photo', 'design', 'art', 'music'], radius: 3, online: true, alerts: true, reminders: true, liveShare: true,
+  credits: 650, follows: ['h3', 'h11'],
+  bookings: [
+    { id: 'b1', sid: 's2', seats: 1, paid: 450, credits: 0, code: 'SKS-4821' },
+    { id: 'b0', sid: 'p1', seats: 1, paid: 600, credits: 0, code: 'SKS-3307', past: true },
+    { id: 'bz', sid: 'p2', seats: 1, paid: 300, credits: 0, code: 'SKS-2194', past: true, rating: 5 }
+  ],
+  hosted: [
+    { id: 'hs1', title: 'Photoshop retouching basics', cat: 'design', d: 1, h: 19, m: 0, price: 400, seats: 5, booked: 4, venue: 'Library room, Hill Road' },
+    { id: 'hs2', title: 'Photoshop: compositing for posters', cat: 'design', d: 4, h: 11, m: 0, price: 450, seats: 5, booked: 2, venue: 'Library room, Hill Road' }
+  ],
+  swapSent: false, seenBanner: false,
+  chats: { h3: [{ me: false, t: 'Hi Avishkar! Saturday’s walk starts at the Bandstand steps at 7. Bring a phone or any camera.' }, { me: true, t: 'Perfect, see you there!' }] }
+});
+let state;
+try { state = Object.assign(DEFAULT(), JSON.parse(localStorage.getItem('skillswap-v2') || '{}')); } catch (e) { state = DEFAULT(); }
+const save = () => { try { localStorage.setItem('skillswap-v2', JSON.stringify(state)); } catch (e) {} };
+
+/* apply user's own bookings to seat counts */
+const userSeats = (sid) => state.bookings.filter(b => b.sid === sid && !b.past).reduce((a, b) => a + b.seats, 0);
+const taken = (s) => s.booked + (s.id === 's2' ? 0 : userSeats(s.id));
+const left = (s) => Math.max(0, s.seats - taken(s));
+const dist = (s) => Math.round(Math.hypot(s.x - USER.x, s.y - USER.y) * 0.25 * 10) / 10;
+const bs = (b) => ({ ...byId[b.sid], d: byId[b.sid].d + (b.off || 0) });
+const isBooked = (sid) => state.bookings.some(b => b.sid === sid && !b.past);
+
+/* =================== Format helpers =================== */
+const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const dayDate = (d) => { const x = new Date(today); x.setDate(x.getDate() + d); return x; };
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MOL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dayLabel = (d) => { if (d === 0) return 'Today'; if (d === 1) return 'Tomorrow'; if (d === -1) return 'Yesterday'; const x = dayDate(d); return `${WD[x.getDay()]} ${x.getDate()} ${MO[x.getMonth()]}`; };
+const tm = (h, m) => `${((h + 11) % 12) + 1}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`;
+const when = (s) => `${dayLabel(s.d)} · ${tm(s.h, s.m)}`;
+const durL = (h) => h === 1 ? '1 hr' : (h % 1 ? `${Math.floor(h)}.5 hrs` : `${h} hrs`);
+const initials = (n) => n.split(' ').map(w => w[0]).slice(0, 2).join('').replace(/[^A-Z]/gi, '');
+const av = (hid, cls = '') => `<span class="avatar ${cls}" style="background:${HOSTS[hid].color};color:${HOSTS[hid].color === '#FFB331' ? '#202638' : '#FFFFFF'}">${initials(HOSTS[hid].name)}</span>`;
+const starsRow = (n) => `<span class="stars">${Array.from({ length: 5 }, (_, i) => i < n ? ic('star') : '').join('')}</span>`;
+const fmtGroup = (s) => s.seats <= 5 ? `Small group · ${s.min}–${s.seats}` : `Workshop · ${s.min}–${s.seats}`;
+const fmtFilter = (s) => s.seats <= 5 ? 'Small group' : 'Workshop';
+const split = (fee) => { const host = Math.round(fee * .7), prof = Math.round(fee * .05); return { host, cost: fee - host - prof, prof }; };
+
+const IMG = { s11: 'guitar', s1: 'pottery', s2: 'photowalk', s7: 'makeup', s12: 'design', s4: 'salsa', s3: 'blender3d', s10: 'french', s5: 'sourdough', s6: 'pitch', s8: 'yoga', s9: 'sewing', p1: 'photowalk', p2: 'salsa' };
+/* session art: the session's photo, or the category glyph on a flat colour when there is none */
+function art(s, cls = '', inner = '', style = '') {
+  const isS = typeof s === 'object', cat = isS ? s.cat : s, img = isS ? IMG[s.id] : null;
+  if (img) return `<div class="art photo ${cls}" style="--g:${CATS[cat].g};${style}"><img src="img/${img}.jpg" alt="" decoding="async">${inner}</div>`;
+  return `<div class="art ${cls}" style="--g:${CATS[cat].g};${style}">${ic(cat, 'glyph')}${inner}</div>`;
+}
+const ribbon = (text, kind = '', fold = false) => `<span class="ribbon ${kind} ${fold ? 'fold' : ''}"><span class="rb">${text}</span></span>`;
+function seatRibbon(s, fold = false, onlyNotable = false) {
+  const l = left(s);
+  if (isBooked(s.id)) return ribbon(`${ic('check')}Booked`, '', fold);
+  if (l === 0) return ribbon('Full', 'mute', fold);
+  if (onlyNotable && l > 2) return '';
+  return ribbon(`${l} ${l === 1 ? 'seat' : 'seats'} left`, l <= 2 ? 'hot' : 'soft', fold);
+}
+
+/* =================== UI state & routing =================== */
+const TABS = [
+  { id: 'discover', label: 'Discover', icon: 'discover' },
+  { id: 'explore', label: 'Explore', icon: 'explore' },
+  { id: 'bookings', label: 'Bookings', icon: 'calendar' },
+  { id: 'host', label: 'Host', icon: 'host' },
+  { id: 'profile', label: 'Profile', icon: 'profile' }
+];
+const ui = { tab: 'discover', exMode: 'list', q: '', f: { near: true }, cat: null, bkSeg: 'up', pin: 's11', sheet: null };
+const viewsEl = document.getElementById('views');
+let layers = [];
+
+function navbar(title, opts = {}) {
+  const { back, right = '', hero = false, always = false } = opts;
+  const backBtn = back ? `<button class="circ glass lens" data-act="back" aria-label="Back${back === true ? '' : ' to ' + esc(back)}">${ic('chevL')}</button>` : '';
+  return `<header class="nav ${hero ? 'hero-nav' : ''} ${always ? 'always solid' : ''}"><div class="nav-l">${backBtn}</div><div class="nav-t">${esc(title)}</div><div class="nav-r">${right}</div></header>`;
+}
+
+const reduceMotion = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+const seenTabs = new Set();
+let bootDelay = 0;
+function skeleton(hero) {
+  const rows = Array.from({ length: 4 }, () => `<div class="sk-row"><span class="sk sk-thumb"></span><div style="flex:1;display:grid;gap:9px"><span class="sk sk-line" style="width:82%"></span><span class="sk sk-line" style="width:56%"></span><span class="sk sk-line" style="width:38%"></span></div></div>`).join('');
+  if (hero) return `<div class="scroll" style="overflow:hidden"><span class="sk sk-hero"></span><div class="pad" style="display:grid;gap:10px;padding-top:20px"><span class="sk sk-line" style="width:42%"></span><span class="sk sk-title" style="width:88%"></span><span class="sk sk-title" style="width:58%;margin-top:0"></span><span class="sk" style="height:76px;border-radius:22px;margin-top:10px"></span><span class="sk" style="height:132px;border-radius:22px"></span></div></div>`;
+  return `<div class="scroll" style="overflow:hidden"><div class="lt-wrap"><div><span class="sk sk-line" style="width:150px"></span><span class="sk sk-title"></span></div></div><div class="pad"><span class="sk sk-card"></span></div><div style="display:flex;gap:12px;padding:22px 20px 0;overflow:hidden"><span class="sk sk-tile"></span><span class="sk sk-tile"></span></div><div class="group" style="margin-top:22px">${rows}</div></div>`;
+}
+function enter(layer) {
+  if (reduceMotion) return;
+  const el = layer.el;
+  el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
+  clearTimeout(layer.et); layer.et = setTimeout(() => el.classList.remove('enter'), 1200);
+}
+function countUp(root) {
+  root.querySelectorAll('[data-count]').forEach(n => {
+    const to = +n.dataset.count, dec = +(n.dataset.dec || 0), pre = n.dataset.pre || '', t0 = performance.now() + 250, dur = 1200;
+    const fmt = (v) => pre + (dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-IN'));
+    n.textContent = fmt(0);
+    const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 4); n.textContent = fmt(to * e); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+const activity = (cls = '') => `<span class="activity ${cls}" role="progressbar" aria-label="Loading">${Array.from({ length: 8 }, (_, i) => `<i style="transform:rotate(${i * 45}deg);animation-delay:${((i - 8) * .1).toFixed(1)}s"></i>`).join('')}</span>`;
+function processing(title, sub) {
+  return sheetFrame('', `<div class="proc">${logoLoader('big')}<h2>${esc(title)}</h2><p>${esc(sub)}</p></div>`, '', { noClose: true });
+}
+const radarHTML = () => `<div class="sec-h" style="margin-top:14px;padding-bottom:8px"><span style="font-size:13px;color:var(--label-2);text-transform:uppercase;letter-spacing:.02em;font-weight:600">Loading</span></div><div class="mapbox loading">${logoLoader()}<p>Finding sessions near Bandra West</p></div>`;
+function mount(make, opts = {}) {
+  const el = document.createElement('section');
+  el.className = 'view' + (opts.root ? ' root in' : '') + (opts.hero ? ' hero' : '') + (opts.notabs ? ' notabs' : '');
+  const layer = { el, make, opts };
+  const useSk = !reduceMotion && opts.skeleton;
+  if (useSk) { layer.loading = true; el.innerHTML = skeleton(opts.hero); } else render(layer);
+  viewsEl.appendChild(el);
+  if (!opts.root) {
+    const prev = layers[layers.length - 1];
+    void el.offsetWidth;
+    el.classList.add('in');
+    if (prev) prev.el.classList.add('under');
+  }
+  layers.push(layer);
+  syncChrome();
+  if (useSk) { const wait = 480 + bootDelay; bootDelay = 0; setTimeout(() => { layer.loading = false; render(layer); enter(layer); syncChrome(); }, wait); }
+  else enter(layer);
+}
+function render(layer) {
+  if (layer.loading) return;
+  const sc = layer.el.querySelector('.scroll');
+  const top = sc ? sc.scrollTop : 0;
+  layer.el.innerHTML = layer.make();
+  const sc2 = layer.el.querySelector('.scroll');
+  const nav = layer.el.querySelector('.nav');
+  if (sc2) {
+    sc2.scrollTop = top;
+    const th = layer.opts.hero ? 220 : 34;
+    let lt = top;
+    const onS = () => {
+      const t = sc2.scrollTop;
+      if (nav && !nav.classList.contains('always')) nav.classList.toggle('solid', t > th);
+      if (layer.opts.hero) { const art = sc2.querySelector('.hero-art'); if (art) { art.style.transformOrigin = 'center bottom'; art.style.transform = t < 0 ? `scale(${1 - t / 240})` : `translateY(${t * .45}px)`; } }
+      syncStatus();
+      if (layers[layers.length - 1] === layer) { const dy = t - lt; if (dy > 6 && t > 140) setMini(true); else if (dy < -6 || t < 40) setMini(false); }
+      lt = t;
+    };
+    sc2.addEventListener('scroll', onS, { passive: true });
+    onS();
+    if (layer.make === ROOTS.discover && !reduceMotion) attachPTR(sc2, layer);
+    const ltEl = sc2.querySelector('.lt');
+    if (ltEl) sc2.addEventListener('scroll', () => { const t = sc2.scrollTop; ltEl.style.transform = t < 0 ? `scale(${Math.min(1.12, 1 - t / 500)})` : ''; }, { passive: true });
+    sc2.querySelectorAll('[data-carousel]').forEach(car => {
+      const dots = car.nextElementSibling && car.nextElementSibling.classList.contains('dots') ? [...car.nextElementSibling.children] : [];
+      const upd = () => {
+        const c = car.scrollLeft + car.clientWidth / 2; let best = 0, bd = 1e9;
+        [...car.children].forEach((sl, i) => {
+          const mid = sl.offsetLeft + sl.offsetWidth / 2, d = Math.min(1, Math.abs(mid - c) / sl.offsetWidth);
+          sl.style.setProperty('--k', (1 - d * .08).toFixed(3)); sl.style.setProperty('--o', (1 - d * .35).toFixed(3));
+          sl.style.setProperty('--r', ((mid > c ? -1 : 1) * d * 14).toFixed(2) + 'deg');
+          if (Math.abs(mid - c) < bd) { bd = Math.abs(mid - c); best = i; }
+        });
+        dots.forEach((dt, i) => dt.classList.toggle('on', i === best));
+      };
+      car.addEventListener('scroll', upd, { passive: true }); requestAnimationFrame(upd);
+    });
+  }
+}
+function attachPTR(sc, layer) {
+  sc.classList.add('ptr');
+  const ind = document.createElement('div'); ind.className = 'ptr-ind'; ind.innerHTML = logoLoader('pull'); layer.el.appendChild(ind);
+  const lt = sc.querySelector('.lt');
+  let y0 = null, dy = 0, busy = false;
+  const settle = () => { sc.style.transition = 'transform .35s cubic-bezier(.32,.72,0,1)'; sc.style.transform = ''; ind.style.opacity = 0; if (lt) lt.style.transform = ''; setTimeout(() => { sc.style.transition = ''; }, 360); };
+  sc.addEventListener('touchstart', (e) => { if (busy || sc.scrollTop > 0) return; y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
+  sc.addEventListener('touchmove', (e) => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy <= 0 || sc.scrollTop > 0) { y0 = null; sc.style.transform = ''; ind.style.opacity = 0; return; }
+    const pull = Math.min(120, dy * .5);
+    sc.style.transform = `translateY(${pull}px)`;
+    ind.style.opacity = Math.min(1, pull / 30); ind.style.transform = `translateY(${pull * .35}px) scale(${.7 + Math.min(1, pull / 70) * .3})`; ind.querySelector('.ll-draw').style.strokeDashoffset = (1 - Math.min(1, pull / 70)).toFixed(3);
+    if (lt) lt.style.transform = `scale(${1 + Math.min(.1, pull / 900)})`;
+    if (pull > 70 && !ind.dataset.ready) { ind.dataset.ready = '1'; haptic(8); }
+  }, { passive: true });
+  const end = () => {
+    if (y0 === null) return; y0 = null; delete ind.dataset.ready;
+    if (dy * .5 > 70) {
+      busy = true; ind.classList.add('spin');
+      sc.style.transition = 'transform .3s cubic-bezier(.32,.72,0,1)'; sc.style.transform = 'translateY(56px)';
+      setTimeout(() => { busy = false; ind.classList.remove('spin'); settle(); toast('Up to date', 'check'); }, 1100);
+    } else settle();
+  };
+  sc.addEventListener('touchend', end); sc.addEventListener('touchcancel', end);
+}
+function refresh() { layers.forEach(render); renderTabbar(); syncChrome(); }
+function pop() {
+  if (layers.length < 2) return;
+  const l = layers.pop();
+  l.el.classList.remove('in');
+  layers[layers.length - 1].el.classList.remove('under');
+  setTimeout(() => l.el.remove(), 450);
+  render(layers[layers.length - 1]);
+  syncChrome();
+}
+function setTab(id, keepStack) {
+  if (!TABS.some(t => t.id === id)) id = 'discover';
+  ui.tab = id; setMini(false);
+  if (!keepStack) { viewsEl.innerHTML = ''; layers = []; mount(ROOTS[id], { root: true, skeleton: !seenTabs.has(id) }); seenTabs.add(id); }
+  renderTabbar();
+  try { if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id); } catch (e) {}
+}
+function syncChrome() {
+  const top = layers[layers.length - 1];
+  document.getElementById('tabbar').classList.toggle('hide', !!(top && top.opts.notabs));
+  syncStatus();
+}
+function syncStatus() {
+  const top = layers[layers.length - 1];
+  let light = false;
+  if (top && top.opts.hero) { const sc = top.el.querySelector('.scroll'); light = !sc || sc.scrollTop < 220; }
+  document.getElementById('statusbar').classList.toggle('light', light);
+}
+function renderTabbar() {
+  const up = state.bookings.filter(b => !b.past).length;
+  document.getElementById('tabs').innerHTML = TABS.map(t => `<button class="tab" data-act="tab" data-v="${t.id}" ${ui.tab === t.id ? 'aria-current="page"' : ''}><span class="badge">${ic(t.icon)}${t.id === 'bookings' && up ? `<span class="dot">${up}</span>` : ''}</span>${t.label}</button>`).join('');
+  const i = TABS.findIndex(t => t.id === ui.tab), tb = document.getElementById('tabbar');
+  if (tb.style.getPropertyValue('--i') !== String(i)) {
+    const d = document.getElementById('tabDrop'); d.classList.remove('squish'); void d.offsetWidth; d.classList.add('squish');
+    const cur = document.querySelectorAll('#tabs .tab')[i]; if (cur && tb.style.getPropertyValue('--i') !== '') cur.classList.add('bounce');
+    tb.style.setProperty('--i', i);
+  }
+}
+const setMini = (on) => document.getElementById('tabbar').classList.toggle('mini', on);
+
+/* =================== Components =================== */
+function sessionCard(s) {
+  return `<button class="card scard" data-act="go" data-v="session:${s.id}">
+    ${art(s)}
+    <div class="body"><div class="when">${when(s)}</div><h3>${esc(s.title)}</h3>
+      <div class="host-line">${ic('verified', 'xs vf')}<span>${esc(HOSTS[s.host].name)}</span></div>
+      <div class="meta-line"><span class="price" style="color:var(--label)">${inr(s.price)}</span><span class="dotsep">${dist(s)} km</span><span class="dotsep">${durL(s.dur)}</span></div>
+    </div>${seatRibbon(s, true, true)}</button>`;
+}
+function sessionRow(s) {
+  return `<button class="srow" data-act="go" data-v="session:${s.id}">
+    ${art(s)}
+    <div class="grow" style="min-width:0">
+      <h3>${esc(s.title)}</h3>
+      <div class="host-line">${ic('verified', 'xs vf')}<span>${esc(HOSTS[s.host].name)}</span><span style="display:inline-flex;align-items:center;gap:2px;margin-left:4px">${ic('star', 'xs star')}${HOSTS[s.host].rating.toFixed(1)}</span></div>
+      <div class="meta-line"><span>${when(s)}</span><span class="dotsep">${dist(s)} km</span>${s.online ? '<span class="dotsep">Online too</span>' : ''}</div>
+    </div>
+    <div class="right"><span class="price">${inr(s.price)}</span></div>${seatRibbon(s)}
+  </button>`;
+}
+function group(rows, label, note) {
+  return `${label ? `<div class="group-label">${label}</div>` : ''}<div class="group">${rows}</div>${note ? `<div class="group-note">${note}</div>` : ''}`;
+}
+function row({ t, s, v, tile, tileBg, tileFg, chev = true, act, val, sw, danger, right = '' }) {
+  const tag = act || sw ? 'button' : 'div';
+  const attrs = act ? `data-act="${act}" ${val ? `data-v="${val}"` : ''}` : sw ? `data-act="toggle" data-v="${sw}" role="switch" aria-checked="${!!state[sw]}"` : '';
+  return `<${tag} class="row ${act ? 'tap' : ''} ${danger ? 'danger' : ''}" ${attrs} ${tile ? 'style="--inset:58px"' : ''}>
+    ${tile ? `<span class="tile" style="background:${tileBg || 'var(--tile)'};color:${tileFg || (/FFB331/i.test(tileBg || '') ? '#202638' : '#FFFFFF')}">${ic(tile)}</span>` : ''}
+    <div class="grow"><div class="t">${t}</div>${s ? `<div class="s">${s}</div>` : ''}</div>
+    ${v != null ? `<span class="v">${v}</span>` : ''}${right}
+    ${sw ? `<span class="switch" aria-checked="${!!state[sw]}"></span>` : (act && chev ? ic('chevR', 'chev') : '')}
+  </${tag}>`;
+}
+const upcoming = () => SESSIONS.filter(s => s.d >= 0);
+const near = () => upcoming().filter(s => dist(s) <= state.radius).sort((a, b) => (a.d * 24 + a.h + a.m / 60) - (b.d * 24 + b.h + b.m / 60));
+
+/* =================== Root views =================== */
+function discoverView() {
+  const now = new Date();
+  const n = near();
+  const feat = n.find(s => s.d === 0 && left(s) > 0 && !isBooked(s.id)) || n[0] || upcoming()[0];
+  const picks = [feat, ...n.filter(s => s.id !== feat.id && !isBooked(s.id))].slice(0, 3);
+  const forYou = upcoming().filter(s => state.interests.includes(s.cat) && s.id !== feat.id).sort((a, b) => dist(a) - dist(b)).slice(0, 4);
+  const beyond = upcoming().filter(s => !state.interests.includes(s.cat)).sort((a, b) => dist(a) - dist(b)).slice(0, 6);
+  const follows = state.follows.filter(h => HOSTS[h]);
+  return `${navbar('Discover')}
+  <div class="scroll">
+    <div class="lt-wrap"><div><div class="eyebrow">${WDL[now.getDay()]}, ${now.getDate()} ${MOL[now.getMonth()]}</div><h1 class="lt">Discover</h1></div>
+      <button class="avatar" data-act="tab" data-v="profile" aria-label="Profile">AK</button></div>
+    <div class="pad" style="display:grid;gap:14px">
+      <button class="chip" data-act="sheet" data-v="radius" style="justify-self:start">${ic('pin')}Bandra West · within ${state.radius} km${ic('chevD')}</button>
+    </div>
+    <div class="carousel" data-carousel>${picks.map(f => `<div class="slide"><button class="feature" data-act="go" data-v="session:${f.id}">
+        ${art(f, '', `<div class="eyebrow">${f.d === 0 ? 'Tonight' : dayLabel(f.d)} · ${dist(f)} km away</div><h3>${esc(f.title)}</h3>`)}
+        <div class="meta">${av(f.host, 'sm')}<div class="grow" style="min-width:0"><div style="font-weight:600;font-size:15px;display:flex;align-items:center;gap:4px">${esc(HOSTS[f.host].name)} ${ic('verified', 'xs vf')}</div><div style="font-size:13px;color:var(--label-2)">${tm(f.h, f.m)} · ${durL(f.dur)} · ${inr(f.price)}</div></div></div>
+      ${seatRibbon(f, true)}</button></div>`).join('')}</div>
+    <div class="dots" aria-hidden="true">${picks.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+
+    <section class="sec"><div class="sec-h"><h2>Browse by skill</h2></div>
+      <div class="rail">${Object.keys(CATS).map(c => `<button class="chip" data-act="go" data-v="cat:${c}"><span class="tile" style="background:${CATS[c].g}">${ic(c, 'xs')}</span>${CATS[c].name}</button>`).join('')}</div>
+    </section>
+
+    <section class="sec"><div class="sec-h"><h2>Starting soon nearby</h2><button class="more" data-act="tab" data-v="explore">See all</button></div>
+      ${n.length ? `<div class="rail">${n.slice(0, 8).map(sessionCard).join('')}</div>` : `<p class="sec-sub">Nothing within ${state.radius} km this week. Try widening your radius.</p>`}
+    </section>
+
+    <section class="sec">${swapCard()}</section>
+
+    <section class="sec"><div class="sec-h"><h2>For you</h2></div><p class="sec-sub">Picked from ${state.interests.map(c => CATS[c].name.toLowerCase()).join(', ')}</p>
+      <div class="group">${forYou.map(sessionRow).join('') || '<div class="row"><div class="s">Pick interests in Profile to get suggestions.</div></div>'}</div>
+    </section>
+
+    <section class="sec"><div class="sec-h"><h2>Try something new</h2></div><p class="sec-sub">Outside your usual interests, still close by.</p>
+      <div class="rail">${beyond.map(sessionCard).join('')}</div>
+    </section>
+
+    ${follows.length ? `<section class="sec"><div class="sec-h"><h2>Hosts you follow</h2></div>
+      <div class="rail">${follows.map(h => `<button class="card" data-act="go" data-v="hostp:${h}" style="width:150px;padding:14px;display:grid;justify-items:center;gap:6px;text-align:center">${av(h, 'lg')}<b style="font-size:15px">${esc(HOSTS[h].name)}</b><span style="font-size:12px;color:var(--label-2)">${CATS[HOSTS[h].cat].name} · ${HOSTS[h].area}</span></button>`).join('')}</div></section>` : ''}
+    <p class="foot" style="margin-top:24px">Every host on SkillSwap has passed identity and skill checks. Sessions run in public or verified venues.</p>
+  </div>`;
+}
+function swapCard() {
+  return `<div class="swap">
+    <div class="eyebrow">Skill swap match</div>
+    <h3>Trade Photoshop for Blender</h3>
+    <p>Kabir wants to learn photo retouching. You want to learn 3D. Teach one session each and no money changes hands.</p>
+    <div class="swap-pair">
+      <div class="who"><span class="avatar" style="background:#FFB331;color:#202638">AK</span><b>You</b>teach Photoshop</div>
+      <div class="arrows">${ic('swap')}</div>
+      <div class="who">${av('h1')}<b>Kabir</b>teaches Blender</div>
+    </div>
+    ${state.swapSent ? `<button class="btn block done" data-act="go" data-v="hostp:h1">${ic('check')}Request sent · view Kabir</button>` : `<button class="btn block" data-act="sheet" data-v="swap">Propose a swap</button>`}
+  </div>`;
+}
+
+function exploreView() {
+  return `${navbar('Explore')}
+  <div class="scroll">
+    <div class="lt-wrap"><h1 class="lt">Explore</h1></div>
+    <label class="search">${ic('search')}<input id="q" type="search" placeholder="Skills, hosts or neighbourhoods" value="${esc(ui.q)}" data-in="q" autocomplete="off"></label>
+    <div style="height:12px"></div>
+    <div class="seg" role="group" aria-label="View"><button data-act="exmode" data-v="list" aria-pressed="${ui.exMode === 'list'}">List</button><button data-act="exmode" data-v="map" aria-pressed="${ui.exMode === 'map'}">Map</button></div>
+    <div class="rail" style="margin-top:12px">
+      ${[['near', `Within ${state.radius} km`, 'pin'], ['soon', 'Today & tomorrow', 'clock'], ['budget', 'Under ₹500', 'rupee'], ['small', 'Small groups', 'people'], ['top', 'Rated 4.8+', 'star']].map(([k, l, i]) => `<button class="chip" data-act="filter" data-v="${k}" aria-pressed="${!!ui.f[k]}">${ic(i)}${l}</button>`).join('')}
+    </div>
+    <div class="rail" style="padding-top:0">
+      <button class="chip" data-act="excat" data-v="" aria-pressed="${!ui.cat}">All skills</button>
+      ${Object.keys(CATS).map(c => `<button class="chip" data-act="excat" data-v="${c}" aria-pressed="${ui.cat === c}">${CATS[c].name}</button>`).join('')}
+    </div>
+    <div id="results">${exploreResults()}</div>
+  </div>`;
+}
+function filtered() {
+  const q = ui.q.trim().toLowerCase();
+  return upcoming().filter(s => {
+    if (ui.f.near && dist(s) > state.radius) return false;
+    if (ui.f.soon && s.d > 1) return false;
+    if (ui.f.budget && s.price >= 500) return false;
+    if (ui.f.small && s.seats > 5) return false;
+    if (ui.f.top && HOSTS[s.host].rating < 4.8) return false;
+    if (ui.cat && s.cat !== ui.cat) return false;
+    if (q) { const hay = [s.title, HOSTS[s.host].name, s.area, CATS[s.cat].long].join(' ').toLowerCase(); if (!hay.includes(q)) return false; }
+    return true;
+  }).sort((a, b) => dist(a) - dist(b));
+}
+function exploreResults() {
+  const list = filtered();
+  const head = `<div class="sec-h" style="margin-top:14px;padding-bottom:8px"><span style="font-size:13px;color:var(--label-2);text-transform:uppercase;letter-spacing:.04em;font-weight:600">${list.length} ${list.length === 1 ? 'session' : 'sessions'} · nearest first</span></div>`;
+  if (ui.exMode === 'map') {
+    if (!list.some(s => s.id === ui.pin)) ui.pin = list[0] ? list[0].id : null;
+    const sel = ui.pin && byId[ui.pin];
+    return `${head}<div class="mapbox">${mapSvg(list)}<div class="map-legend"><span>${list.length} nearby</span><span>${state.radius} km radius</span></div></div>
+      <div style="margin-top:12px">${sel ? `<div class="group">${sessionRow(sel)}</div>` : `<p class="sec-sub">No sessions match these filters.</p>`}</div>`;
+  }
+  if (!list.length) return `${head}<div class="empty">${ic('search')}<h3>No sessions match</h3><p>Try removing a filter or widening your search radius.</p><button class="btn sm soft" data-act="clearf">Clear filters</button></div>`;
+  return `${head}<div class="group">${list.map(sessionRow).join('')}</div>`;
+}
+function mapSvg(list) {
+  const r = state.radius / 0.25;
+  const V = ui.f.near ? Math.max(34, Math.min(100, r * 2.8)) : 100, k = V / 100;
+  const vx = Math.max(0, Math.min(100 - V, USER.x - V / 2)), vy = Math.max(0, Math.min(100 - V, USER.y - V / 2));
+  const ordered = list.slice().sort((a, b) => (a.id === ui.pin) - (b.id === ui.pin));
+  const anim = ui.pinAnim && !reduceMotion; ui.pinAnim = false;
+  const pins = ordered.map((s, i) => {
+    const on = s.id === ui.pin, label = inr(s.price), w = (label.length * 2.05 + 4) * k, hh = 5.2 * k;
+    return `<g class="pin" data-act="pin" data-v="${s.id}" transform="translate(${s.x} ${s.y})"><g class="${anim ? 'pin-in' : ''}" style="animation-delay:${i * 80}ms">
+      <path d="M0 0 L${-1.6 * k} ${-2.6 * k} L${1.6 * k} ${-2.6 * k} Z" fill="${on ? 'var(--accent)' : 'var(--tint)'}"/>
+      <rect x="${-w / 2}" y="${-2.4 * k - hh}" width="${w}" height="${hh}" rx="${hh / 2}" fill="${on ? 'var(--accent)' : 'var(--tint)'}" stroke="var(--land)" stroke-width="${.5 * k}"/>
+      <text x="0" y="${-4.05 * k}" text-anchor="middle" font-size="${3 * k}" font-weight="700" fill="${on ? 'var(--on-accent)' : 'var(--on-tint)'}" font-family="-apple-system, system-ui, sans-serif">${label}</text></g></g>`;
+  }).join('');
+  const lbl = (x, y, t) => `<text x="${x}" y="${y}" font-size="${2.3 * k}" font-weight="700" letter-spacing="${.25 * k}" fill="var(--label-3)" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">${t}</text>`;
+  return `<svg viewBox="${vx} ${vy} ${V} ${V}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of sessions around Bandra West">
+    <rect width="100" height="100" fill="var(--sea)"/>
+    <path d="M34 0 L100 0 L100 60 C80 62 62 66 56 72 C52 80 46 88 38 100 L26 100 C28 92 30 84 33 76 C35 68 34 60 31 54 C28 50 26 48 29 44 C31 40 26 36 24 30 C23 20 28 10 34 0 Z" fill="var(--land)"/>
+    <ellipse cx="73" cy="25" rx="5" ry="3.4" fill="var(--sea)"/>
+    <path d="M60 4 C66 10 70 8 76 12 C80 15 78 20 74 20 C68 20 64 14 60 4 Z" fill="var(--park)"/>
+    <ellipse cx="47" cy="66.5" rx="3" ry="2" fill="var(--park)"/>
+    <g fill="none" stroke="var(--road)" stroke-linecap="round">
+      <path d="M41 0 C42 18 43 34 41 50 C40 60 42 68 41 100" stroke-width="${1.6 * k}"/>
+      <path d="M66 0 C64 20 62 40 58 66" stroke-width="${1.6 * k}"/>
+      <path d="M33 4 C31 16 30 28 31 40 C32 46 34 50 35 56 C37 64 37 72 35 84" stroke-width="${1 * k}"/>
+      <path d="M41 30 C50 30 60 29 72 30" stroke-width="${1.1 * k}"/>
+      <path d="M37 50 C46 52 54 52 63 54" stroke-width="${1 * k}"/>
+      <path d="M42 63 C50 62 56 60 60 60" stroke-width="${.9 * k}"/>
+    </g>
+    <path d="M30.5 54 C29 58 30.5 63 33.5 67" fill="none" stroke="var(--road)" stroke-width="${1 * k}" stroke-dasharray="${1.2 * k} ${.9 * k}"/>
+    ${lbl(46, 8, 'MALAD')}${lbl(49, 26.5, 'ANDHERI')}${lbl(75, 34.5, 'POWAI')}${lbl(30.5, 39.5, 'JUHU')}${lbl(44.5, 46.5, 'KHAR')}${lbl(43, 56.5, 'BANDRA')}${lbl(56, 57, 'MATUNGA')}${lbl(51, 68.5, 'DADAR')}${lbl(46, 77.5, 'LOWER PAREL')}
+    <text x="27" y="86" font-size="${2.4 * k}" font-style="italic" fill="var(--label-3)" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">Arabian Sea</text>
+    <circle cx="${USER.x}" cy="${USER.y}" r="${r}" fill="var(--tint)" fill-opacity=".08" stroke="var(--tint)" stroke-opacity=".35" stroke-width="${.35 * k}" stroke-dasharray="${1 * k} ${.8 * k}"/>
+    <circle cx="${USER.x}" cy="${USER.y}" r="${2 * k}" fill="#6679B8" opacity=".5"><animate attributeName="r" values="${2 * k};${7 * k}" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".5;0" dur="2s" repeatCount="indefinite"/></circle><circle cx="${USER.x}" cy="${USER.y}" r="${2.1 * k}" fill="#fff"/><circle cx="${USER.x}" cy="${USER.y}" r="${1.45 * k}" fill="#6679B8"/>
+    ${pins}
+  </svg>`;
+}
+
+function bookingsView() {
+  const up = state.bookings.filter(b => !b.past).map(b => ({ b, s: bs(b) })).sort((a, z) => (a.s.d * 24 + a.s.h) - (z.s.d * 24 + z.s.h));
+  const past = state.bookings.filter(b => b.past).map(b => ({ b, s: bs(b) })).sort((a, z) => z.s.d - a.s.d);
+  const seg = `<div class="seg"><button data-act="bkseg" data-v="up" aria-pressed="${ui.bkSeg === 'up'}">Upcoming (${up.length})</button><button data-act="bkseg" data-v="past" aria-pressed="${ui.bkSeg === 'past'}">Past</button></div>`;
+  let body;
+  if (ui.bkSeg === 'up') {
+    body = up.length ? `<div class="stack">${up.map(({ b, s }) => bookingCard(b, s)).join('')}</div>
+      <div class="sec">${group(row({ t: 'Session reminders', s: '24 hours and 1 hour before each session', sw: 'reminders', tile: 'bell', tileBg: '#6679B8' }))}</div>`
+      : `<div class="empty">${ic('calendar')}<h3>No upcoming sessions</h3><p>Sessions you book will show up here with your check-in code.</p><button class="btn sm" data-act="tab" data-v="explore">Find a session</button></div>`;
+  } else {
+    body = `<div class="group">${past.map(({ b, s }) => `<div class="srow">${art(s)}<div class="grow" style="min-width:0"><h3>${esc(s.title)}</h3><div class="host-line">${ic('verified', 'xs vf')}<span>${esc(HOSTS[s.host].name)} · ${dayLabel(s.d)}</span></div>
+      <div style="margin-top:8px">${b.rating ? `<span style="font-size:13px;color:var(--label-2);display:inline-flex;align-items:center;gap:6px">You rated ${starsRow(b.rating)}</span>` : `<button class="btn sm" data-act="sheet" data-v="review:${b.id}">Rate this session</button>`}</div></div></div>`).join('')}</div>
+      <div class="group-note">Reviews are only accepted from learners who attended, so ratings stay honest.</div>`;
+  }
+  return `${navbar('Bookings')}<div class="scroll"><div class="lt-wrap"><h1 class="lt">Bookings</h1></div>${seg}<div style="height:16px"></div>${body}</div>`;
+}
+function bookingCard(b, s) {
+  const x = dayDate(s.d);
+  const rel = s.d === 0 ? 'Today' : s.d === 1 ? 'Tomorrow' : `In ${s.d} days`;
+  return `<button class="bk" data-act="go" data-v="booking:${b.id}">
+    <div class="date-tile"><div class="m">${MO[x.getMonth()].toUpperCase()}</div><div class="d">${x.getDate()}</div><div class="w">${WD[x.getDay()]}</div></div>
+    <div class="grow" style="min-width:0;flex:1"><h3>${esc(s.title)}</h3>
+      <div class="host-line">${ic('verified', 'xs vf')}<span>${esc(HOSTS[s.host].name)}</span></div>
+      <div class="meta-line"><span>${tm(s.h, s.m)}</span><span class="dotsep">${esc(s.area)}</span></div>
+      </div>${ribbon(rel, s.d <= 1 ? 'hot' : 'soft', true)}</button>`;
+}
+
+function hostView() {
+  const weeks = [1680, 2520, 2240, 2520], mx = Math.max(...weeks);
+  const total = weeks.reduce((a, b) => a + b, 0);
+  const now = new Date();
+  const hs = state.hosted.slice().sort((a, b) => a.d - b.d);
+  const sp = split(400);
+  return `${navbar('Host')}
+  <div class="scroll">
+    <div class="lt-wrap"><h1 class="lt">Host</h1></div>
+    <div class="earn">${ribbon(`${ic('verified')}Verified host`, '', true)}
+      <div class="eyebrow">${MOL[now.getMonth()]} earnings</div>
+      <div class="amt" data-count="${total}" data-pre="₹">${inr(total)}</div>
+      <div class="sub">From ${inr(total / .7)} in bookings, after SkillSwap's 30% commission</div>
+      <div class="bars">${weeks.map((w, i) => `<div class="${i === 3 ? 'now' : ''}"><em data-count="${w}" data-pre="₹">${inr(w)}</em><i style="height:${Math.round(w / mx * 52)}px"></i>Wk ${i + 1}</div>`).join('')}</div>
+      <div class="payout"><span>Next payout · ${dayLabel(2)}</span><b>${inr(2520)}</b></div>
+    </div>
+    <div class="kpis"><div><b data-count="18">18</b><span>Sessions hosted</span></div><div><b data-count="71">71</b><span>Learners taught</span></div><div><b style="display:flex;align-items:center;gap:4px"><span data-count="4.9" data-dec="1">4.9</span>${ic('star', 'sm star')}</b><span>From 64 reviews</span></div></div>
+    <div class="pad" style="margin-top:16px"><button class="btn block" data-act="sheet" data-v="create">${ic('plus')}Create a session</button></div>
+
+    <section class="sec"><div class="sec-h"><h2>Your upcoming sessions</h2></div>
+      <div class="stack">${hs.map(h => { const bars = Array.from({ length: h.seats }, (_, i) => `<i class="${i < h.booked ? 'on' : ''}"></i>`).join(''); const fee = h.booked * h.price; return `<div class="hs">
+        <div style="display:flex;gap:12px;align-items:center"><div class="art" style="--g:${CATS[h.cat].g};color:${fgOf(h.cat)};width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center">${ic(h.cat)}</div>
+          <div style="min-width:0"><h3>${esc(h.title)}</h3><div class="meta-line"><span>${dayLabel(h.d)} · ${tm(h.h, h.m)}</span><span class="dotsep">${esc(h.venue)}</span></div></div></div>
+        <div><div class="seat-cap"><span>${h.booked} of ${h.seats} seats booked</span><span>${inr(h.price)} / seat</span></div><div class="seatbar">${bars}</div></div>
+        <div class="foot-row"><span>You earn so far</span><b>${inr(fee * .7)}</b></div>
+      </div>`; }).join('')}</div>
+    </section>
+
+    <section class="sec"><div class="sec-h"><h2>Where a ₹400 seat goes</h2></div>
+      <div class="group split-wrap">
+        <div class="split"><div class="h">${inr(sp.host)} to you</div><div class="c">${inr(sp.cost)}</div><div class="p">${inr(sp.prof)}</div></div>
+        <div class="split-legend"><span>Your earnings (70%)</span><span>Cost to serve (25%)</span><span>Profit</span></div>
+        <div class="costgrid"><div><b>₹40</b>Platform &amp; tech</div><div><b>₹24</b>Verification &amp; safety</div><div><b>₹20</b>Support &amp; ops</div><div><b>₹16</b>Marketing</div></div>
+      </div>
+      <div class="group-note">Payouts reach your bank account two days after each session. Learners pay the same price you set.</div>
+    </section>
+
+    <section class="sec">${group([
+      row({ t: 'Identity verified', s: 'Government ID matched to a live selfie', tile: 'idcard', tileBg: 'var(--tile)', chev: false, right: ic('check', 'sm vf') }),
+      row({ t: 'Skills reviewed', s: 'Portfolio of retouching work approved', tile: 'award', tileBg: 'var(--tile)', chev: false, right: ic('check', 'sm vf') }),
+      row({ t: 'Demo session approved', s: 'A 10-minute teaching sample', tile: 'play', tileBg: 'var(--tile)', chev: false, right: ic('check', 'sm vf') }),
+      row({ t: 'Payout account linked', s: 'Bank account ending 0921', tile: 'wallet', tileBg: 'var(--tile)', chev: false, right: ic('check', 'sm vf') })
+    ].join(''), 'Verification', 'Learners see these checks on your profile before they book.')}</section>
+
+    <section class="sec">${group([
+      row({ t: 'Swap requests', s: state.swapSent ? 'Sent to Kabir Shah · waiting for a reply' : 'Kabir Shah is a match for Photoshop ↔ Blender', tile: 'swap', tileBg: '#6679B8', act: 'go', val: 'hostp:h1' }),
+      row({ t: 'Hosting guidelines', s: 'Venues, group sizes, cancellations', tile: 'doc', tileBg: '#6679B8', act: 'toast', val: 'Hosting guidelines open in the full app' })
+    ].join(''), 'More')}</section>
+  </div>`;
+}
+
+function profileView() {
+  return `${navbar('Profile')}
+  <div class="scroll">
+    <div class="phead"><span class="avatar xl">AK</span><h1>Avishkar Kale</h1><p>Bandra West, Mumbai · Member since Oct 2026</p>
+      <div class="badges">${ribbon('Learner', 'soft inline')}${ribbon(`${ic('verified')}Verified host`, 'inline')}</div></div>
+    <div class="credits"><span class="coin">${ic('wallet')}</span><div class="grow" style="flex:1"><div style="font-size:13px;color:var(--label-2)">SkillSwap credits</div><b data-count="${state.credits}" data-pre="₹">${inr(state.credits)}</b><div style="font-size:12px;color:var(--label-2)">Use at checkout. Earn more from referrals and swaps.</div></div></div>
+
+    <section class="sec">${group(`<div class="row"><div class="grow"><div class="t">Teaches</div><div class="tags"><span class="tag teach">Photoshop retouching</span><span class="tag teach">Poster design</span></div></div></div>
+      <div class="row"><div class="grow"><div class="t">Wants to learn</div><div class="tags"><span class="tag">Blender</span><span class="tag">Pottery</span><span class="tag">Guitar</span></div></div></div>`, 'Skills')}</section>
+
+    <section class="sec">${group([
+      row({ t: 'Interests', v: `${state.interests.length} selected`, act: 'sheet', val: 'interests', tile: 'discover' }),
+      row({ t: 'Search radius', v: `${state.radius} km`, act: 'sheet', val: 'radius', tile: 'pin', tileBg: 'var(--tile)' }),
+      row({ t: 'Show online sessions', sw: 'online', tile: 'globe', tileBg: '#6679B8' }),
+      row({ t: 'Nearby session alerts', s: 'New sessions in your interests and radius', sw: 'alerts', tile: 'bell', tileBg: '#6679B8' })
+    ].join(''), 'Discovery')}</section>
+
+    <section class="sec">${group(state.follows.map(h => `<button class="row tap" data-act="go" data-v="hostp:${h}" style="--inset:56px">${av(h)}<div class="grow"><div class="t">${esc(HOSTS[h].name)}</div><div class="s">${CATS[HOSTS[h].cat].name} · ${HOSTS[h].area}</div></div>${ic('chevR', 'chev')}</button>`).join('') || '<div class="row"><div class="s">Follow hosts to hear about their new sessions.</div></div>', 'Following')}</section>
+
+    <section class="sec">${group(`<div class="row" style="--inset:58px"><span class="tile" style="background:var(--tile)">${ic('gift')}</span><div class="grow"><div class="t">Invite friends, get ₹200</div><div class="s">Your friend gets ₹100 off their first session.</div></div></div>
+      <div class="row"><div class="grow"><div class="code" style="font-size:18px">AVISHKAR200</div></div><button class="btn sm soft" data-act="copy" data-v="AVISHKAR200">${ic('copy', 'sm')}Copy</button></div>`, 'Referrals')}</section>
+
+    <section class="sec">${group([
+      row({ t: 'Trusted contacts', v: '1', act: 'sheet', val: 'contacts', tile: 'people', tileBg: '#6679B8' }),
+      row({ t: 'Safety centre', act: 'sheet', val: 'safety', tile: 'shield', tileBg: 'var(--tile)' }),
+      row({ t: 'Cancellations and refunds', act: 'sheet', val: 'policy', tile: 'doc', tileBg: '#6679B8' }),
+      row({ t: 'Help and support', act: 'toast', val: 'Support replies within 2 hours, 9 AM–9 PM', tile: 'help', tileBg: '#6679B8' })
+    ].join(''), 'Safety & support')}</section>
+
+    <section class="sec">${group([
+      row({ t: 'Replay onboarding', act: 'onboard', tile: 'refresh', tileBg: '#202638' }),
+      row({ t: 'Reset demo data', act: 'reset', tile: 'x', tileBg: '#202638', danger: true, chev: false })
+    ].join(''), 'Prototype')}</section>
+    <p class="foot" style="text-align:center;margin-top:20px">SkillSwap prototype · Mumbai pilot<br>Session photos from Unsplash</p>
+  </div>`;
+}
+const ROOTS = { discover: discoverView, explore: exploreView, bookings: bookingsView, host: hostView, profile: profileView };
+
+/* =================== Pushed views =================== */
+function sessionView(id) {
+  return () => {
+    const s = byId[id], h = HOSTS[s.host], l = left(s), booked = isBooked(id), t = taken(s);
+    const fav = state.follows.includes(s.host);
+    const bar = Array.from({ length: s.seats }, (_, i) => `<i class="${i < t ? (booked && i >= t - userSeats(id) ? 'me' : 'on') : ''}"></i>`).join('');
+    const rv = REVIEWS[s.host] || [];
+    return `${navbar(s.title, { back: true, hero: true, right: `<button class="circ glass lens ${fav ? 'on' : ''}" data-act="follow" data-v="${s.host}" aria-label="${fav ? 'Unfollow host' : 'Follow host'}">${ic(fav ? 'heartF' : 'heart')}</button><button class="circ glass lens" data-act="toast" data-v="Link copied to share" aria-label="Share">${ic('share')}</button>` })}
+    <div class="scroll">
+      ${art(s, 'hero-art')}
+      <div class="detail-body">
+      <div class="detail-head">${l && !booked ? ribbon(`${l} ${l === 1 ? 'seat' : 'seats'} left`, l <= 2 ? 'hot' : 'soft') : booked ? ribbon(`${ic('check')}You're going`) : ribbon('Full', 'mute')}<div class="eyebrow" style="color:var(--tint)">${CATS[s.cat].long}</div><h1>${esc(s.title)}</h1></div>
+      <button class="hostcard" data-act="go" data-v="hostp:${s.host}">${av(s.host, 'lg')}
+        <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:16px;display:flex;align-items:center;gap:5px">${esc(h.name)} ${ic('verified', 'sm vf')}</div>
+        <div style="font-size:13px;color:var(--label-2);display:flex;align-items:center;gap:4px;margin-top:2px">${ic('star', 'xs star')}<b style="color:var(--label)">${h.rating.toFixed(1)}</b> · ${h.reviews} reviews · ${h.learners} learners</div></div>${ic('chevR', 'chev')}</button>
+      <div class="facts">
+        <div>${ic('calendar')}<div><small>When</small><b>${dayLabel(s.d)}, ${tm(s.h, s.m)}</b></div></div>
+        <div>${ic('clock')}<div><small>Length</small><b>${durL(s.dur)}</b></div></div>
+        <div>${ic('people')}<div><small>Group</small><b>${fmtGroup(s)}</b></div></div>
+        <div>${ic('pin')}<div><small>Distance</small><b>${dist(s)} km · ${esc(s.area)}</b></div></div>
+      </div>
+      <div class="seats"><div class="seat-cap"><span>${t} of ${s.seats} seats taken</span><span>${l ? `${l} left` : 'Full'}</span></div><div class="seatbar">${bar}</div></div>
+
+      <section class="sec"><div class="sec-h"><h2>What you'll do</h2></div><ul class="bullets">${s.learn.map(x => `<li>${ic('check')}${esc(x)}</li>`).join('')}</ul>
+        <p class="prose" style="margin-top:14px;color:var(--label-2);font-size:15px"><b style="color:var(--label)">Level:</b> ${s.level}. <b style="color:var(--label)">Bring:</b> ${esc(s.bring)}</p></section>
+
+      <section class="sec"><div class="sec-h"><h2>Trust and safety</h2></div>
+        <div class="trust">
+          ${row({ t: 'Identity verified', s: `${esc(h.name.split(' ')[0])}'s ID was checked against a live selfie.`, tile: 'idcard', chev: false })}
+          ${row({ t: 'Skills reviewed', s: h.creds.map(esc).join(' · '), tile: 'award', chev: false })}
+          ${row({ t: 'Verified venue', s: `${esc(s.venue)}. Exact address is shared after booking.`, tile: 'pin', chev: false })}
+          ${row({ t: 'Live location and SOS', s: 'Share your location with a trusted contact during the session.', tile: 'shield', chev: false })}
+        </div></section>
+
+      <section class="sec"><div class="sec-h"><h2 style="display:flex;align-items:center;gap:6px">${ic('star', 'star')}${h.rating.toFixed(1)} · ${h.reviews} reviews</h2></div>
+        <div class="rail">${rv.map(([n, r, t]) => `<div class="review">${starsRow(r)}<p>${esc(t)}</p><div class="by"><span class="avatar sm" style="background:var(--peri)">${n[0]}</span>${n} · attended</div></div>`).join('')}</div></section>
+
+      <section class="sec">${group(`<div class="row"><div class="grow"><div class="t">Free cancellation up to 24 hours before</div><div class="s">Full refund to your original payment method within 3–5 days. Inside 24 hours, you get 50% back as credits.</div></div></div>`, 'Cancellation policy')}</section>
+      </div>
+    </div>
+    <div class="buybar glass lens strong"><div class="grow"><div class="p">${inr(s.price)} <small>/ seat</small></div><div class="s">${booked ? 'You’re going' : l ? 'Pay per session, no subscription' : 'This session is full'}</div></div>
+      ${booked ? `<button class="btn" data-act="go" data-v="booking:${state.bookings.find(b => b.sid === id && !b.past).id}">View ticket</button>` : `<button class="btn" data-act="sheet" data-v="book:${id}" ${l ? '' : 'disabled'}>Book</button>`}</div>`;
+  };
+}
+function hostProfileView(hid) {
+  return () => {
+    const h = HOSTS[hid], fav = state.follows.includes(hid);
+    const ss = upcoming().filter(s => s.host === hid);
+    const swapRow = hid === 'h1' ? `<section class="sec">${swapCard()}</section>` : '';
+    return `${navbar(h.name, { back: 'Back' })}
+    <div class="scroll">
+      <div class="phead">${av(hid, 'xl')}<h1 style="display:flex;align-items:center;gap:6px">${esc(h.name)} ${ic('verified', 'vf')}</h1><p>${CATS[h.cat].long} · ${h.area}</p>
+        <div class="badges"><span class="badge-pill">${ic('star', 'sm')}${h.rating.toFixed(1)} · ${h.reviews} reviews</span><span class="badge-pill">${ic('people', 'sm')}${h.learners} learners</span></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm ${fav ? 'soft' : ''}" data-act="follow" data-v="${hid}">${fav ? ic('check', 'sm') + 'Following' : ic('plus', 'sm') + 'Follow'}</button><button class="btn sm soft" data-act="go" data-v="chat:${hid}">${ic('message', 'sm')}Message</button></div></div>
+      <p class="prose" style="margin-top:18px;text-align:center;color:var(--label-2)">${esc(h.bio)}</p>
+      <section class="sec">${group([
+        row({ t: 'Identity verified', tile: 'idcard', tileBg: 'var(--tile)', chev: false }),
+        ...h.creds.map(c => row({ t: esc(c), tile: 'award', tileBg: 'var(--tile)', chev: false })),
+        row({ t: `Hosting since ${h.since}`, tile: 'calendar', tileBg: '#6679B8', chev: false })
+      ].join(''), 'Verified by SkillSwap')}</section>
+      ${swapRow}
+      <section class="sec"><div class="sec-h"><h2>Upcoming sessions</h2></div><div class="group">${ss.map(sessionRow).join('') || '<div class="row"><div class="s">No sessions this week. Follow to get notified.</div></div>'}</div></section>
+      <section class="sec"><div class="sec-h"><h2>Reviews</h2></div><div class="rail">${(REVIEWS[hid] || []).map(([n, r, t]) => `<div class="review">${starsRow(r)}<p>${esc(t)}</p><div class="by"><span class="avatar sm" style="background:var(--peri)">${n[0]}</span>${n} · attended</div></div>`).join('')}</div></section>
+    </div>`;
+  };
+}
+function catView(c) {
+  return () => {
+    const ss = upcoming().filter(s => s.cat === c).sort((a, b) => dist(a) - dist(b));
+    return `${navbar(CATS[c].name, { back: 'Discover' })}
+    <div class="scroll">
+      <div class="lt-wrap"><div><div class="eyebrow">${ss.length} sessions this week</div><h1 class="lt">${CATS[c].name}</h1></div></div>
+      <div class="group">${ss.map(sessionRow).join('') || '<div class="row"><div class="s">No sessions this week yet.</div></div>'}</div>
+      <p class="foot" style="margin-top:14px">Want to teach ${CATS[c].name.toLowerCase()}? Hosts keep 70% of every booking.</p>
+    </div>`;
+  };
+}
+function bookingView(bid) {
+  return () => {
+    const b = state.bookings.find(x => x.id === bid);
+    if (!b) return `${navbar('Booking', { back: 'Bookings', always: true })}<div class="scroll"><div class="empty">${ic('calendar')}<h3>Booking cancelled</h3></div></div>`;
+    const s = bs(b), h = HOSTS[s.host];
+    return `${navbar('Your ticket', { back: 'Bookings', always: true })}
+    <div class="scroll">
+      <div class="ticket">
+        ${art(s, '', `<h2>${esc(s.title)}</h2>`)}${ribbon(`${ic('check')}Confirmed`, 'hot', true)}
+        <div class="tgrid">
+          <div><small>Date</small><b>${dayLabel(s.d)}</b></div><div><small>Time</small><b>${tm(s.h, s.m)} · ${durL(s.dur)}</b></div>
+          <div><small>Host</small><b style="display:flex;align-items:center;gap:4px">${esc(h.name)} ${ic('verified', 'xs vf')}</b></div><div><small>Seats</small><b>${b.seats}</b></div>
+          <div style="grid-column:1/-1"><small>Venue</small><b>${esc(s.venue)}, ${esc(s.area)}</b></div>
+        </div>
+        <div class="perf"></div>
+        <div class="checkin"><div class="qr">${qr(b.code)}</div><div><div style="font-size:13px;color:var(--label-2)">Check-in code</div><div class="code">${b.code}</div><div style="font-size:13px;color:var(--label-2);margin-top:4px;line-height:1.35">Show this to ${esc(h.name.split(' ')[0])} when you arrive. ${b.paid && b.credits ? `Paid ${inr(b.paid)} + ${inr(b.credits)} in credits` : b.credits ? `Paid with ${inr(b.credits)} in credits` : `Paid ${inr(b.paid)}`}.</div></div></div>
+      </div>
+
+      <section class="sec">${group([
+        row({ t: 'Get directions', s: `${dist(s)} km from you`, tile: 'nav', tileBg: '#6679B8', act: 'toast', val: `Directions to ${s.venue}` }),
+        row({ t: `Message ${esc(h.name.split(' ')[0])}`, tile: 'message', tileBg: 'var(--tile)', act: 'go', val: `chat:${s.host}` }),
+        row({ t: 'Add to calendar', tile: 'calendar', tileBg: '#6679B8', act: 'toast', val: 'Added to your calendar' })
+      ].join(''))}</section>
+
+      <section class="sec">${group([
+        row({ t: 'Share live location', s: 'With Mom, from 15 minutes before until the session ends', sw: 'liveShare', tile: 'live', tileBg: 'var(--tile)' }),
+        row({ t: 'Report a problem', s: 'Our safety team responds within minutes', tile: 'shield', tileBg: '#6679B8', act: 'sheet', val: 'report' })
+      ].join(''), 'Safety')}
+        <div style="height:12px"></div><button class="sos" data-act="sheet" data-v="sos">${ic('sos')}Emergency SOS</button></section>
+
+      <section class="sec">${group(row({ t: 'Cancel booking', s: s.d >= 1 ? 'Free until 24 hours before. Full refund.' : 'Inside 24 hours. 50% back as credits.', danger: true, act: 'sheet', val: `cancel:${b.id}`, chev: false }), 'Changes')}</section>
+    </div>`;
+  };
+}
+function chatView(hid) {
+  return () => {
+    const h = HOSTS[hid], msgs = state.chats[hid] || [];
+    return `${navbar(h.name, { back: 'Back', always: true, right: `<button class="circ glass lens" data-act="toast" data-v="Calls connect through a masked number" aria-label="Call">${ic('phone')}</button>` })}
+    <div class="scroll" id="chatScroll">
+      <div class="phead" style="padding-top:12px">${av(hid, 'lg')}<div style="font-weight:700;display:flex;gap:4px;align-items:center">${esc(h.name)} ${ic('verified', 'xs vf')}</div><p style="font-size:12px">Keep chats and payments in SkillSwap so you stay protected.</p></div>
+      <div class="chat">${msgs.length ? '<div class="msg-day">Today</div>' : ''}${msgs.map(m => `<div class="msg ${m.me ? 'me' : ''}">${esc(m.t)}</div>`).join('')}</div>
+    </div>
+    <form class="composer glass lens strong" data-form="chat" data-v="${hid}"><input id="chatInput" placeholder="Message" autocomplete="off" aria-label="Message"><button class="send" aria-label="Send">${ic('arrowUp')}</button></form>`;
+  };
+}
+function qr(code) {
+  let seed = [...code].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const n = 21; let cells = '';
+  const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#202638"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#202638"/>`;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const inF = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+    if (!inF && rnd() > .52) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  return `<svg viewBox="0 0 21 21" shape-rendering="crispEdges" aria-label="Check-in QR code"><g fill="#202638">${cells}</g>${finder(0, 0)}${finder(14, 0)}${finder(0, 14)}</svg>`;
+}
+
+const PUSH = {
+  session: (id) => mount(sessionView(id), { hero: true, notabs: true, skeleton: true }),
+  hostp: (id) => mount(hostProfileView(id), { skeleton: true }),
+  cat: (id) => mount(catView(id), { skeleton: true }),
+  booking: (id) => mount(bookingView(id), { skeleton: true }),
+  chat: (id) => { mount(chatView(id), { notabs: true }); scrollChat(); }
+};
+function go(v) {
+  const [k, id] = v.split(':');
+  if (k === 'booking' && ui.tab !== 'bookings') setTab('bookings');
+  PUSH[k] && PUSH[k](id);
+}
+function scrollChat() { const sc = document.getElementById('chatScroll'); if (sc) sc.scrollTop = sc.scrollHeight; }
+
+/* =================== Sheets =================== */
+const sheetHost = document.getElementById('sheetHost'), sheetEl = document.getElementById('sheet');
+let sheetState = {};
+function openSheet(kind) {
+  ui.sheet = kind;
+  const [k, id] = kind.split(':');
+  sheetState = { k, id, seats: 1, slot: 0, pay: 'upi', useCredits: false, done: false, rating: 0, tags: [],
+    form: { title: 'Photoshop: retouch portraits', cat: 'design', day: 3, time: '18:00', venue: 'Library room, Hill Road', price: 400, seats: 5 } };
+  drawSheet();
+  sheetHost.classList.add('open'); document.getElementById('app').classList.add('sheet-open');
+}
+function closeSheet() { sheetHost.classList.remove('open'); document.getElementById('app').classList.remove('sheet-open'); ui.sheet = null; }
+function sheetFrame(title, body, foot = '', opts = {}) {
+  return `<div class="grabber"></div><div class="sheet-nav"><div>${opts.left || ''}</div><div class="ttl">${title}</div><div style="justify-self:end">${opts.noClose ? '' : `<button class="nav-btn b" data-act="closeSheet">${opts.close || 'Done'}</button>`}</div></div>
+    <div class="sheet-body">${body}</div>${foot ? `<div class="sheet-foot">${foot}</div>` : ''}`;
+}
+function drawSheet() {
+  const st = sheetState, f = SHEETS[st.k];
+  if (!f) return;
+  const scroller = sheetEl.querySelector('.sheet-body'); const top = scroller ? scroller.scrollTop : 0;
+  sheetEl.className = 'sheet glass strong' + (['book', 'create'].includes(st.k) && !st.done && !st.processing ? ' tall' : '');
+  sheetEl.innerHTML = f(st);
+  const sb = sheetEl.querySelector('.sheet-body'); if (sb) sb.scrollTop = top;
+}
+const SHEETS = {
+  book(st) {
+    const s = byId[st.id], h = HOSTS[s.host];
+    if (st.processing) return processing('Processing', `Reserving your seat with ${h.name.split(' ')[0]}`);
+    if (st.done) {
+      return sheetFrame('', `<div class="done-wrap"><div class="done-check"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>You're booked</h2>
+        <p>${esc(s.title)} with ${esc(h.name)}, ${dayLabel(s.d + st.slot * 7).toLowerCase() === 'today' ? 'today' : dayLabel(s.d + st.slot * 7)} at ${tm(s.h, s.m)}. We'll remind you 24 hours and 1 hour before.</p></div>
+        <div style="padding:0 16px">${group(row({ t: 'Exact address unlocked', s: `${esc(s.venue)}, ${esc(s.area)}`, tile: 'pin', tileBg: 'var(--tile)', chev: false }) + row({ t: 'Live location sharing is on', s: 'Mom can see where you are during the session', tile: 'shield', tileBg: 'var(--tile)', chev: false }))}</div>`,
+        `<div style="display:grid;gap:8px"><button class="btn block" data-act="viewTicket">View ticket</button><button class="btn block soft" data-act="closeSheet">Done</button></div>`, { close: 'Close' });
+    }
+    const l = left(s), fee = s.price * st.seats;
+    const cr = st.useCredits ? Math.min(state.credits, fee) : 0, pay = fee - cr;
+    const sp = split(fee);
+    const slots = [0, 1].map(i => { const d = s.d + i * 7; return `<button class="slot" data-act="slot" data-v="${i}" aria-pressed="${st.slot === i}"><b>${dayLabel(d)}</b><span>${tm(s.h, s.m)} · ${i === 0 ? `${l} left` : `${s.seats - 1} left`}</span></button>`; }).join('');
+    const payRow = (k, t, sub, tile, bg) => `<button class="row tap" data-act="pay" data-v="${k}" style="--inset:58px"><span class="tile" style="background:${bg}">${ic(tile)}</span><div class="grow"><div class="t">${t}</div><div class="s">${sub}</div></div><span class="radio ${st.pay === k ? 'on' : ''}">${st.pay === k ? ic('check') : ''}</span></button>`;
+    return sheetFrame('Book a seat', `
+      <div style="display:flex;gap:12px;align-items:center;padding:6px 16px 18px">${art(s, '', '', 'width:56px;height:56px;border-radius:var(--r-tile);flex:none')}<div style="min-width:0"><div style="font-weight:700;font-size:16px;line-height:1.25">${esc(s.title)}</div><div class="host-line">${ic('verified', 'xs vf')}<span>${esc(h.name)} · ${esc(s.area)}</span></div></div></div>
+      <div class="group-label">Choose a date</div><div class="slotgrid">${slots}</div>
+      <div style="height:22px"></div>
+      ${group(`<div class="row"><div class="grow"><div class="t">Seats</div><div class="s">Bringing a friend? Book up to 3.</div></div><div class="stepper"><button data-act="seats" data-v="-1" ${st.seats <= 1 ? 'disabled' : ''} aria-label="Fewer seats">${ic('minus')}</button><button data-act="seats" data-v="1" ${st.seats >= Math.min(3, l) ? 'disabled' : ''} aria-label="More seats">${ic('plus')}</button></div><span class="val" style="min-width:24px">${st.seats}</span></div>`)}
+      <div style="height:22px"></div>
+      ${group(payRow('upi', 'UPI', 'avishkar.kale@upi', 'upi', 'var(--tile)') + payRow('card', 'Card', 'Visa ending 4821', 'card', '#213876') +
+        `<button class="row tap" data-act="useCredits" role="switch" aria-checked="${st.useCredits}" style="--inset:58px"><span class="tile" style="background:#FFB331;color:#202638">${ic('wallet')}</span><div class="grow"><div class="t">Use credits</div><div class="s">${inr(state.credits)} available</div></div><span class="switch" aria-checked="${st.useCredits}"></span></button>`, 'Pay with')}
+      <div style="height:22px"></div>
+      ${group(`<div class="sum">${row({ t: `${inr(s.price)} × ${st.seats} ${st.seats > 1 ? 'seats' : 'seat'}`, v: inr(fee), chev: false })}${cr ? row({ t: 'Credits', v: '−' + inr(cr), chev: false }) : ''}<div class="total">${row({ t: 'You pay', v: inr(pay), chev: false })}</div></div>`, 'Summary')}
+      <div style="height:22px"></div>
+      ${group(`<div class="split-wrap"><div class="split"><div class="h">${inr(sp.host)} to ${esc(h.name.split(' ')[0])}</div><div class="c">${inr(sp.cost)}</div><div class="p">${inr(sp.prof)}</div></div><div class="split-legend"><span>Host (70%)</span><span>Running SkillSwap</span><span>Us</span></div></div>`, 'Where your money goes', 'Running costs cover verification, safety tools, support and the app itself.')}
+      <div style="height:16px"></div>
+      <div class="group-note" style="display:flex;gap:8px;align-items:flex-start;padding-top:0">${ic('shield', 'sm vf')}<span>Free cancellation until 24 hours before. Payment is held by SkillSwap and released to the host after the session.</span></div>`,
+      `<button class="btn block" data-act="confirmBook">${pay ? `Pay ${inr(pay)}` : 'Confirm with credits'}</button>`, { close: 'Cancel' });
+  },
+  radius(st) {
+    const cnt = upcoming().filter(s => dist(s) <= state.radius).length;
+    return sheetFrame('Search radius', `<div style="padding:0 20px">
+      <div class="radius-big" style="margin-top:6px">${state.radius}<small> km</small></div>
+      <input type="range" id="radiusRange" min="1" max="5" step="1" value="${state.radius}" data-in="radius" style="--p:${(state.radius - 1) / 4 * 100}%" aria-label="Search radius in kilometres">
+      <div class="range-scale"><span>1 km</span><span>5 km</span></div>
+      <div class="preview-card"><span class="tile">${ic('pin')}</span><div><b id="radiusCount">${cnt} sessions this week</b><div style="font-size:13px;color:var(--label-2)">within ${state.radius} km of Bandra West</div></div></div>
+      <p style="color:var(--label-2);font-size:13px;line-height:1.45;margin-top:14px">Most learners in our survey travel 1–5 km for a session. Nearby alerts use this radius too.</p></div>`);
+  },
+  interests(st) {
+    return sheetFrame('Interests', `<p class="sec-sub" style="margin-top:4px">We'll suggest sessions and send alerts for these. You can still browse everything.</p>${catGrid()}`);
+  },
+  swap(st) {
+    if (st.processing) return processing('Sending', 'Sending your request to Kabir');
+    return sheetFrame('Propose a swap', `<div style="padding:4px 16px 0">
+      <div class="swap" style="margin:0"><div class="swap-pair" style="margin-top:0"><div class="who"><span class="avatar" style="background:#FFB331;color:#202638">AK</span><b>You teach</b>Photoshop retouching</div><div class="arrows">${ic('swap')}</div><div class="who">${av('h1')}<b>Kabir teaches</b>Blender basics</div></div></div></div>
+      <div style="height:20px"></div>
+      ${group(row({ t: 'One session each', s: '1–2 hours, scheduled in chat', tile: 'clock', chev: false }) + row({ t: 'No fees', s: 'Swaps are free. You both earn a review.', tile: 'rupee', tileBg: 'var(--tile)', chev: false }) + row({ t: 'Same safety tools', s: 'Verified profiles, live location and SOS', tile: 'shield', tileBg: '#6679B8', chev: false }))}
+      <div style="height:20px"></div>
+      ${group(`<div class="field"><label for="swapMsg">Message to Kabir</label><textarea id="swapMsg">Hi Kabir! I'd love to learn Blender basics. Happy to teach you photo retouching in return.</textarea></div>`)}`,
+      `<button class="btn block" data-act="sendSwap">Send swap request</button>`, { close: 'Cancel' });
+  },
+  create(st) {
+    if (st.processing) return processing('Publishing', 'Adding your session to the map');
+    if (st.done) {
+      const f = st.form;
+      return sheetFrame('', `<div class="done-wrap"><div class="done-check"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Session published</h2><p>Learners interested in ${CATS[f.cat].name.toLowerCase()} within their search radius will get a nearby alert.</p></div>`, `<button class="btn block" data-act="closeSheet">Done</button>`, { close: 'Close' });
+    }
+    const f = st.form, full = f.price * f.seats, sp = split(full);
+    const days = Array.from({ length: 7 }, (_, i) => i + 1);
+    return sheetFrame('New session', `
+      ${group(`<div class="field"><label for="cTitle">Title</label><input id="cTitle" data-in="cTitle" value="${esc(f.title)}"></div>
+        <div class="field"><label for="cCat">Skill</label><select id="cCat" data-in="cCat">${Object.keys(CATS).map(c => `<option value="${c}" ${f.cat === c ? 'selected' : ''}>${CATS[c].long}</option>`).join('')}</select></div>`, 'Details')}
+      <div style="height:20px"></div>
+      ${group(`<div class="field"><label for="cDay">Date</label><select id="cDay" data-in="cDay">${days.map(d => `<option value="${d}" ${f.day === d ? 'selected' : ''}>${dayLabel(d)}</option>`).join('')}</select></div>
+        <div class="field"><label for="cTime">Start time</label><input id="cTime" type="time" data-in="cTime" value="${f.time}"></div>
+        <div class="field"><label for="cVenue">Venue</label><input id="cVenue" data-in="cVenue" value="${esc(f.venue)}"></div>`, 'When and where', 'Choose a public place or a venue you can verify. The exact address is shared only after booking.')}
+      <div style="height:20px"></div>
+      ${group(`<div class="row"><div class="grow"><div class="t">Fee per seat</div><div class="s">Most learners pay ₹200–₹499</div></div><div class="stepper"><button data-act="cprice" data-v="-50" aria-label="Lower fee" ${f.price <= 100 ? 'disabled' : ''}>${ic('minus')}</button><button data-act="cprice" data-v="50" aria-label="Raise fee">${ic('plus')}</button></div><span class="val">${inr(f.price)}</span></div>
+        <div class="row"><div class="grow"><div class="t">Group size</div><div class="s">${f.seats <= 5 ? 'Small group' : 'Workshop'} · 2–${f.seats} learners</div></div><div class="stepper"><button data-act="cseats" data-v="-1" aria-label="Fewer seats" ${f.seats <= 2 ? 'disabled' : ''}>${ic('minus')}</button><button data-act="cseats" data-v="1" aria-label="More seats" ${f.seats >= 10 ? 'disabled' : ''}>${ic('plus')}</button></div><span class="val" style="min-width:28px">${f.seats}</span></div>`, 'Pricing')}
+      <div style="height:20px"></div>
+      ${group(`<div class="split-wrap"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><span style="color:var(--label-2);font-size:14px">${f.seats} × ${inr(f.price)} = ${inr(full)}</span><b style="font-size:20px;font-variant-numeric:tabular-nums">${inr(sp.host)}</b></div><div class="split"><div class="h">You ${inr(sp.host)}</div><div class="c">${inr(sp.cost)}</div><div class="p">${inr(sp.prof)}</div></div><div class="split-legend"><span>Your earnings (70%)</span><span>Cost to serve</span><span>Us</span></div></div>`, 'If every seat books')}`,
+      `<button class="btn block" data-act="publish">Publish session</button>`, { close: 'Cancel' });
+  },
+  review(st) {
+    const b = state.bookings.find(x => x.id === st.id), s = byId[b.sid], h = HOSTS[s.host];
+    const TAGS = ['Patient teacher', 'Well organised', 'Felt safe', 'Great venue', 'Good value', 'Would book again'];
+    return sheetFrame('Rate session', `<div class="phead" style="padding-top:6px">${av(s.host, 'lg')}<div style="font-weight:700;font-size:17px;margin-top:4px">${esc(s.title)}</div><p style="font-size:13px">with ${esc(h.name)} · ${dayLabel(s.d)}</p></div>
+      <div class="rstars">${[1, 2, 3, 4, 5].map(n => `<button data-act="rate" data-v="${n}" class="${n <= st.rating ? 'on' : ''}" aria-label="${n} stars">${ic('star')}</button>`).join('')}</div>
+      <p style="text-align:center;color:var(--label-2);font-size:13px;margin-bottom:18px">${['Tap a star to rate', 'Poor', 'Okay', 'Good', 'Great', 'Excellent'][st.rating]}</p>
+      <div class="pad" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">${TAGS.map(t => `<button class="chip" data-act="rtag" data-v="${t}" aria-pressed="${st.tags.includes(t)}">${t}</button>`).join('')}</div>
+      ${group(`<div class="field"><label for="revText">Tell others what it was like (optional)</label><textarea id="revText" placeholder="What did you learn? Would you recommend it?"></textarea></div>`)}`,
+      `<button class="btn block" data-act="submitReview" ${st.rating ? '' : 'disabled'}>Post review</button>`, { close: 'Cancel' });
+  },
+  cancel(st) {
+    const b = state.bookings.find(x => x.id === st.id), s = bs(b);
+    const free = s.d >= 1;
+    return sheetFrame('Cancel booking', `<div style="padding:4px 20px 18px"><p style="line-height:1.5">${free ? `You're cancelling more than 24 hours before. You'll get <b>${inr(b.paid)}</b> back to your original payment method in 3–5 days${b.credits ? `, and ${inr(b.credits)} back as credits` : ''}.` : `This session starts within 24 hours. You'll get <b>${inr((b.paid + b.credits) / 2)}</b> back as SkillSwap credits.`}</p></div>
+      ${group(row({ t: esc(s.title), s: `${dayLabel(s.d)} · ${tm(s.h, s.m)}`, tile: s.cat, tileBg: CATS[s.cat].g, tileFg: fgOf(s.cat), chev: false }))}`,
+      `<div style="display:grid;gap:8px"><button class="btn block red" data-act="doCancel">Cancel booking</button><button class="btn block soft" data-act="closeSheet">Keep my seat</button></div>`, { close: 'Close' });
+  },
+  sos() {
+    return sheetFrame('Emergency SOS', `<div style="padding:0 20px 16px;color:var(--label-2);line-height:1.5">Choose what you need. Your live location is attached automatically.</div>
+      ${group(`<div class="row" style="--inset:58px"><span class="tile" style="background:var(--red)">${ic('phone')}</span><div class="grow"><div class="t">Call emergency services</div><div class="s">Dial <b style="color:var(--label);user-select:all">112</b> from your phone</div></div></div>` +
+        row({ t: 'Alert SkillSwap safety team', s: 'A specialist calls you back within 2 minutes', tile: 'shield', tileBg: 'var(--red)', act: 'toast', val: 'Safety team alerted (demo)' }) +
+        row({ t: 'Alert trusted contacts', s: 'Sends your location to Mom', tile: 'people', tileBg: '#6679B8', act: 'toast', val: 'Location sent to Mom (demo)' }))}
+      <div class="group-note">This is a prototype. No real alerts are sent.</div>`, '', { close: 'Close' });
+  },
+  report() {
+    return sheetFrame('Report a problem', group(['Host didn’t show up', 'Venue felt unsafe', 'Inappropriate behaviour', 'Payment or refund issue', 'Something else'].map(t => row({ t, act: 'toast', val: 'Report sent. We’ll reply within 2 hours.' })).join(''), 'What happened?', 'Reports are confidential. Hosts are not told who reported them.'), '', { close: 'Cancel' });
+  },
+  contacts() {
+    return sheetFrame('Trusted contacts', group(`<div class="row" style="--inset:56px"><span class="avatar" style="background:#6679B8">M</span><div class="grow"><div class="t">Mom</div><div class="s">+91 98•••• 4410 · gets live location during sessions</div></div></div>` + row({ t: 'Add a contact', tile: 'plus', act: 'toast', val: 'Contacts can be added in the full app' }), '', 'Trusted contacts see your live location only while a session is in progress.'), '', {});
+  },
+  safety() {
+    return sheetFrame('Safety centre', group([
+      row({ t: 'Verified hosts only', s: 'ID, skills and a demo session are checked before anyone can host', tile: 'verified', chev: false }),
+      row({ t: 'Public and verified venues', s: 'Exact addresses are shared only after booking', tile: 'pin', tileBg: 'var(--tile)', chev: false }),
+      row({ t: 'Live location and SOS', s: 'Share with trusted contacts, reach us in one tap', tile: 'live', tileBg: '#6679B8', chev: false }),
+      row({ t: 'Reviews from attendees only', s: 'Only people who checked in can leave a review', tile: 'star', tileBg: '#6679B8', chev: false }),
+      row({ t: 'Protected payments', s: 'Money is released to hosts after the session', tile: 'wallet', tileBg: '#6679B8', chev: false })
+    ].join('')), '', {});
+  },
+  policy() {
+    return sheetFrame('Cancellations', `<div class="prose" style="display:grid;gap:12px;padding-bottom:10px">
+      <p><b>More than 24 hours before:</b> full refund to your original payment method within 3–5 days.</p>
+      <p><b>Within 24 hours:</b> 50% back as SkillSwap credits.</p>
+      <p><b>If the host cancels:</b> full refund plus ₹100 in credits.</p>
+      <p><b>If the host doesn't show up:</b> report it from your ticket and get a full refund.</p></div>`, '', {});
+  }
+};
+function catGrid() {
+  return `<div class="catgrid">${Object.keys(CATS).map(c => `<button class="cat" data-act="interest" data-v="${c}" aria-pressed="${state.interests.includes(c)}"><span class="tile" style="--g:${CATS[c].g};color:${fgOf(c)}">${ic(c)}</span>${CATS[c].name}<span class="ck">${ic('check')}</span></button>`).join('')}</div>`;
+}
+
+/* =================== Onboarding =================== */
+const onb = { step: 0 };
+function openOnboarding() { onb.step = 0; onb.last = -1; drawOnb(); }
+function drawOnb() {
+  const host = document.getElementById('onbHost');
+  const back = `<button class="onb-back" data-act="onbBack">${ic('chevL')}Back</button>`;
+  let html = '';
+  if (onb.step === 0) html = `<div class="onb-step welcome">
+      <div class="app-icon">${logoDraw()}</div>
+      <h1>Welcome to<br><span>SkillSwap</span></h1>
+      <div class="features">
+        <div>${ic('pin')}<span><b>Sessions near you</b>Small, hands-on groups within a few kilometres of home.</span></div>
+        <div>${ic('verified')}<span><b>Verified hosts</b>Every host's identity and skills are checked before they can teach.</span></div>
+        <div>${ic('swap')}<span><b>Teach and earn</b>Host a skill you know, or swap it for one you want to learn.</span></div>
+      </div>
+      <div class="grow"></div>
+      <div class="actions"><button class="btn block" data-act="onbNext">Continue</button><button class="nav-btn" data-act="onbSkip">Not now</button></div></div>`;
+  if (onb.step === 1) html = `<div class="onb-step">${back}<h2>What do you want to learn?</h2><p class="lead">Choose a few. They shape suggestions and nearby alerts.</p>${catGrid()}<div class="grow"></div>
+      <div class="actions"><button class="btn block" data-act="onbNext" ${state.interests.length ? '' : 'disabled'}>Continue</button></div></div>`;
+  if (onb.step === 2) {
+    const cnt = upcoming().filter(s => dist(s) <= state.radius).length;
+    html = `<div class="onb-step">${back}<h2>How far will you travel?</h2><p class="lead">Sessions within this distance of Bandra West appear first.</p>
+      <div class="radius-big">${state.radius}<small> km</small></div>
+      <input type="range" id="onbRange" min="1" max="5" step="1" value="${state.radius}" data-in="radius" style="--p:${(state.radius - 1) / 4 * 100}%" aria-label="Search radius in kilometres">
+      <div class="range-scale"><span>1 km</span><span>5 km</span></div>
+      <div class="preview-card"><span class="tile">${ic('discover')}</span><div><b id="radiusCount" style="font-size:17px;font-weight:600">${cnt} sessions this week</b><div style="font-size:15px;color:var(--label-2)">within your radius</div></div></div>
+      <div class="group" style="margin:16px 0 0">${row({ t: 'Include online sessions', sw: 'online', tile: 'globe', tileBg: '#6679B8' })}</div>
+      <div class="grow"></div><div class="actions"><button class="btn block" data-act="onbNext">Continue</button></div></div>`;
+  }
+  if (onb.step === 3) html = `<div class="onb-step">${back}<div class="onb-ask">${ic('bell')}
+      <h2>Get nearby alerts</h2><p class="lead" style="max-width:30ch;margin-top:0">SkillSwap can notify you when a session that matches your interests opens within ${state.radius} km.</p></div>
+      <div class="actions"><button class="btn block" data-act="onbAlerts" data-v="1">Allow notifications</button><button class="nav-btn" data-act="onbAlerts" data-v="0">Not now</button></div></div>`;
+  if (onb.last !== onb.step && !reduceMotion) html = html.replace('class="onb-step', 'class="onb-step anim');
+  onb.last = onb.step;
+  host.innerHTML = `<div class="onb">${html}</div>`;
+  syncStatus();
+}
+function closeOnboarding() {
+  const el = document.querySelector('#onbHost .onb');
+  state.onboarded = true; save();
+  if (el) { el.classList.add('out'); setTimeout(() => { document.getElementById('onbHost').innerHTML = ''; syncStatus(); }, 400); }
+  setTab('discover'); refresh();
+  setTimeout(showBanner, 1200);
+}
+
+/* =================== Feedback =================== */
+let toastT;
+function toast(msg, icon = 'check') {
+  const t = document.getElementById('toast');
+  t.innerHTML = `${ic(icon)}<span>${esc(msg)}</span>`;
+  t.classList.add('show'); clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2400);
+}
+function showBanner() {
+  const s = byId.s11, b = document.getElementById('banner');
+  b.innerHTML = `<span class="appic">${LOGO}</span><span style="flex:1;min-width:0"><span class="top"><span>SKILLSWAP · NEARBY</span><span>now</span></span><b>${esc(s.title)}</b><p>Starts ${tm(s.h, s.m)} today, ${dist(s)} km away. ${left(s)} seats left with ${esc(HOSTS[s.host].name)}.</p></span>`;
+  b.classList.add('show');
+  state.seenBanner = true; save();
+  setTimeout(() => b.classList.remove('show'), 6000);
+}
+
+/* =================== Events =================== */
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act, v = el.dataset.v;
+  const st = sheetState;
+  switch (a) {
+    case 'ctx': ctxAction(v); break;
+    case 'tab': closeSheet(); if (ui.tab !== v) haptic(6); setTab(v); break;
+    case 'go': if (ui.sheet) closeSheet(); go(v); break;
+    case 'back': pop(); break;
+    case 'sheet': openSheet(v); break;
+    case 'closeSheet': closeSheet(); if (st.k === 'book' && st.done) refresh(); break;
+    case 'toast': toast(v, 'check'); break;
+    case 'follow': {
+      const i = state.follows.indexOf(v);
+      if (i >= 0) { state.follows.splice(i, 1); toast(`Unfollowed ${HOSTS[v].name}`, 'heart'); } else { state.follows.push(v); toast(`Following ${HOSTS[v].name}`, 'heartF'); }
+      save(); refresh(); break;
+    }
+    case 'toggle': haptic(6); state[v] = !state[v]; save(); el.setAttribute('aria-checked', state[v]); el.querySelector('.switch').setAttribute('aria-checked', state[v]); break;
+    case 'exmode': {
+      ui.exMode = v; refresh();
+      if (v === 'map' && !reduceMotion) {
+        const r = document.getElementById('results'); if (r) r.innerHTML = radarHTML();
+        setTimeout(() => { const r2 = document.getElementById('results'); if (r2 && ui.exMode === 'map') { ui.pinAnim = true; r2.innerHTML = exploreResults(); } }, 700);
+      }
+      break;
+    }
+    case 'filter': ui.f[v] = !ui.f[v]; ui.pinAnim = true; refresh(); break;
+    case 'excat': ui.cat = v || null; ui.pinAnim = true; refresh(); break;
+    case 'clearf': ui.f = {}; ui.cat = null; ui.q = ''; refresh(); break;
+    case 'pin': haptic(5); ui.pin = v; document.getElementById('results').innerHTML = exploreResults(); break;
+    case 'bkseg': ui.bkSeg = v; refresh(); break;
+    case 'interest': {
+      const i = state.interests.indexOf(v);
+      if (i >= 0) state.interests.splice(i, 1); else state.interests.push(v);
+      save();
+      if (document.getElementById('onbHost').firstChild) drawOnb(); else { drawSheet(); refresh(); }
+      break;
+    }
+    case 'copy':
+      try { navigator.clipboard.writeText(v).then(() => toast('Code copied'), () => toast(`Your code: ${v}`)); } catch (err) { toast(`Your code: ${v}`); }
+      break;
+    /* booking sheet */
+    case 'slot': st.slot = +v; drawSheet(); break;
+    case 'seats': st.seats = Math.max(1, Math.min(3, st.seats + +v)); drawSheet(); break;
+    case 'pay': st.pay = v; drawSheet(); break;
+    case 'useCredits': st.useCredits = !st.useCredits; drawSheet(); break;
+    case 'confirmBook': {
+      if (st.processing) break;
+      st.processing = true; drawSheet(); haptic(10);
+      setTimeout(() => {
+        const s = byId[st.id], fee = s.price * st.seats, cr = st.useCredits ? Math.min(state.credits, fee) : 0;
+        state.credits -= cr;
+        const id = 'b' + Date.now().toString(36);
+        state.bookings.push({ id, sid: s.id, off: st.slot * 7, seats: st.seats, paid: fee - cr, credits: cr, code: 'SKS-' + String(1000 + Math.floor(Math.random() * 8999)) });
+        st.processing = false; st.done = true; st.bid = id; save();
+        if (sheetState === st) drawSheet();
+        renderTabbar(); layers.forEach(render);
+      }, reduceMotion ? 0 : 1300);
+      break;
+    }
+    case 'viewTicket': closeSheet(); setTab('bookings'); go('booking:' + st.bid); break;
+    /* swap */
+    case 'sendSwap': {
+      if (st.processing) break;
+      st.processing = true; drawSheet(); haptic(10);
+      setTimeout(() => { state.swapSent = true; save(); closeSheet(); refresh(); toast('Swap request sent to Kabir', 'swap'); }, reduceMotion ? 0 : 1300);
+      break;
+    }
+    /* create */
+    case 'cprice': st.form.price = Math.max(100, st.form.price + +v); drawSheet(); break;
+    case 'cseats': st.form.seats = Math.max(2, Math.min(10, st.form.seats + +v)); drawSheet(); break;
+    case 'publish': {
+      if (st.processing) break;
+      st.processing = true; drawSheet(); haptic(10);
+      setTimeout(() => {
+        const f = st.form; const [hh, mm] = (f.time || '18:00').split(':').map(Number);
+        state.hosted.push({ id: 'hs' + Date.now().toString(36), title: f.title || 'New session', cat: f.cat, d: f.day, h: hh, m: mm, price: f.price, seats: f.seats, booked: 0, venue: f.venue || 'Venue to be confirmed' });
+        st.processing = false; st.done = true; save();
+        if (sheetState === st) drawSheet();
+        refresh();
+      }, reduceMotion ? 0 : 1300);
+      break;
+    }
+    /* review */
+    case 'rate': st.rating = +v; drawSheet(); break;
+    case 'rtag': { const i = st.tags.indexOf(v); i >= 0 ? st.tags.splice(i, 1) : st.tags.push(v); drawSheet(); break; }
+    case 'submitReview': { const b = state.bookings.find(x => x.id === st.id); b.rating = st.rating; save(); closeSheet(); refresh(); toast('Review posted', 'star'); break; }
+    /* cancel */
+    case 'doCancel': {
+      const b = state.bookings.find(x => x.id === st.id), s = bs(b);
+      if (s.d < 1) state.credits += Math.round((b.paid + b.credits) / 2); else state.credits += b.credits;
+      state.bookings = state.bookings.filter(x => x.id !== st.id); save(); closeSheet(); pop(); refresh(); toast('Booking cancelled. Refund on its way.', 'check'); break;
+    }
+    /* onboarding */
+    case 'onboard': closeSheet(); openOnboarding(); break;
+    case 'onbNext': onb.step++; drawOnb(); break;
+    case 'onbBack': onb.step = Math.max(0, onb.step - 1); drawOnb(); break;
+    case 'onbSkip': closeOnboarding(); break;
+    case 'onbAlerts': state.alerts = v === '1'; closeOnboarding(); break;
+    case 'banner': document.getElementById('banner').classList.remove('show'); if (ui.tab !== 'discover') setTab('discover'); go('session:s11'); break;
+    case 'reset': try { localStorage.removeItem('skillswap-v2'); } catch (err) {} state = DEFAULT(); state.onboarded = true; ui.f = { near: true }; ui.cat = null; ui.q = ''; save(); setTab('discover'); toast('Demo data reset', 'refresh'); break;
+  }
+});
+document.addEventListener('input', (e) => {
+  const el = e.target, k = el.dataset && el.dataset.in;
+  if (!k) return;
+  if (k === 'q') { ui.q = el.value; document.getElementById('results').innerHTML = exploreResults(); }
+  if (k === 'radius') {
+    state.radius = +el.value; save();
+    el.style.setProperty('--p', (state.radius - 1) / 4 * 100 + '%');
+    const big = el.parentElement.querySelector('.radius-big'); if (big) big.innerHTML = `${state.radius}<small> km</small>`;
+    const c = document.getElementById('radiusCount'); if (c) c.textContent = `${upcoming().filter(s => dist(s) <= state.radius).length} sessions this week`;
+    layers.forEach(render); renderTabbar();
+  }
+  const f = sheetState.form;
+  if (f) {
+    if (k === 'cTitle') f.title = el.value;
+    if (k === 'cVenue') f.venue = el.value;
+    if (k === 'cTime') f.time = el.value;
+  }
+});
+document.addEventListener('change', (e) => {
+  const el = e.target, k = el.dataset && el.dataset.in, f = sheetState.form;
+  if (!f) return;
+  if (k === 'cCat') f.cat = el.value;
+  if (k === 'cDay') f.day = +el.value;
+});
+document.addEventListener('submit', (e) => {
+  const form = e.target.closest('[data-form="chat"]');
+  if (!form) return;
+  e.preventDefault();
+  const inp = form.querySelector('input'), t = inp.value.trim(), hid = form.dataset.v;
+  if (!t) return;
+  (state.chats[hid] = state.chats[hid] || []).push({ me: true, t }); save();
+  render(layers[layers.length - 1]); scrollChat();
+  setTimeout(() => {
+    state.chats[hid].push({ me: false, t: `Thanks Avishkar! I'll get back to you shortly. – ${HOSTS[hid].name.split(' ')[0]}` }); save();
+    const top = layers[layers.length - 1]; if (top) { render(top); scrollChat(); }
+  }, 1400);
+  setTimeout(() => { const i = document.getElementById('chatInput'); if (i) i.focus(); }, 30);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (ui.sheet) closeSheet(); else pop(); } });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== ui.tab && ROOTS[h]) setTab(h); });
+
+/* =================== Liquid Glass =================== */
+(function lens() {
+  const ua = navigator.userAgentData;
+  if (!(ua && ua.brands && ua.brands.some(b => /Chromium/.test(b.brand)))) return;
+  const map = `<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100' preserveAspectRatio='none'><defs><linearGradient id='r' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='#f00'/></linearGradient><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='#0f0'/></linearGradient><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='7'/></filter></defs><rect width='100' height='100' fill='url(#r)'/><rect width='100' height='100' fill='url(#g)' style='mix-blend-mode:screen'/><rect x='14' y='16' width='72' height='68' rx='22' fill='#808080' filter='url(#b)'/></svg>`;
+  const href = 'data:image/svg+xml,' + encodeURIComponent(map);
+  document.getElementById('lgDefs').innerHTML = `<filter id="lg-lens" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feImage href="${href}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="-0.1" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+  document.documentElement.classList.add('lg-lens');
+})();
+
+/* =================== Touch =================== */
+const haptic = (ms = 8) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
+document.addEventListener('touchstart', () => {}, { passive: true }); /* lets :active styles work in iOS Safari */
+document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.feature, .scard, .srow')) e.preventDefault(); });
+
+/* swipe from the left edge to go back */
+let sw = null;
+viewsEl.addEventListener('touchstart', (e) => {
+  if (layers.length < 2 || ui.sheet) return;
+  const t = e.touches[0], r = viewsEl.getBoundingClientRect();
+  if (t.clientX - r.left > 28) return;
+  sw = { x: t.clientX, y: t.clientY, w: r.width, top: layers[layers.length - 1], prev: layers[layers.length - 2], dx: 0, locked: null };
+}, { passive: true });
+viewsEl.addEventListener('touchmove', (e) => {
+  if (!sw) return;
+  const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (sw.locked === null) {
+    if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+    sw.locked = Math.abs(dx) > Math.abs(dy);
+    if (!sw.locked) { sw = null; return; }
+    sw.top.el.style.transition = 'none'; sw.prev.el.style.transition = 'none';
+  }
+  e.preventDefault();
+  sw.dx = Math.max(0, dx); const p = sw.dx / sw.w;
+  sw.top.el.style.transform = `translateX(${sw.dx}px)`;
+  sw.prev.el.style.transform = `translateX(${-30 + p * 30}%)`; sw.prev.el.style.filter = `brightness(${.92 + p * .08})`;
+}, { passive: false });
+const swEnd = () => {
+  if (!sw || !sw.locked) { sw = null; return; }
+  const { top, prev, dx, w } = sw; sw = null;
+  top.el.style.transition = ''; prev.el.style.transition = '';
+  if (dx > w * .33) {
+    top.el.style.transform = 'translateX(100%)'; prev.el.style.transform = 'translateX(0)'; prev.el.style.filter = 'none'; haptic(6);
+    setTimeout(() => {
+      const i = layers.indexOf(top); if (i > -1) layers.splice(i, 1);
+      top.el.remove(); prev.el.classList.remove('under'); prev.el.style.transform = ''; prev.el.style.filter = '';
+      render(prev); syncChrome();
+    }, 420);
+  } else { top.el.style.transform = ''; prev.el.style.transform = ''; prev.el.style.filter = ''; }
+};
+viewsEl.addEventListener('touchend', swEnd); viewsEl.addEventListener('touchcancel', swEnd);
+
+/* drag a sheet down to close it */
+let sd = null;
+sheetEl.addEventListener('touchstart', (e) => {
+  if (sheetState.processing) return;
+  const body = sheetEl.querySelector('.sheet-body'), onHead = !!e.target.closest('.grabber, .sheet-nav');
+  if (!onHead && body && body.scrollTop > 0) return;
+  sd = { y: e.touches[0].clientY, dy: 0, onHead };
+}, { passive: true });
+sheetEl.addEventListener('touchmove', (e) => {
+  if (!sd) return;
+  const dy = e.touches[0].clientY - sd.y;
+  if (dy <= 0) { if (!sd.onHead) sd = null; sheetEl.style.transform = ''; return; }
+  if (!sd.onHead) { const body = sheetEl.querySelector('.sheet-body'); if (body && body.scrollTop > 0) { sd = null; return; } }
+  e.preventDefault(); sd.dy = dy;
+  sheetEl.style.transition = 'none'; sheetEl.style.transform = `translateY(${dy}px)`;
+}, { passive: false });
+const sdEnd = () => { if (!sd) return; const dy = sd.dy; sd = null; sheetEl.style.transition = ''; if (dy > 120) closeSheet(); sheetEl.style.transform = ''; };
+sheetEl.addEventListener('touchend', sdEnd); sheetEl.addEventListener('touchcancel', sdEnd);
+
+/* press: tilt toward the finger; hold: context menu */
+let pressEl = null, lpT = null, lp0 = null, swallowClick = false;
+const tiltTo = (el, e, k = 1) => {
+  const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+  el.style.setProperty('--rx', (-py * 3 * k).toFixed(2) + 'deg'); el.style.setProperty('--ry', (px * 4 * k).toFixed(2) + 'deg');
+  el.style.setProperty('--px', px.toFixed(3)); el.style.setProperty('--py', py.toFixed(3));
+};
+document.addEventListener('pointerdown', (e) => {
+  const card = e.target.closest ? e.target.closest('.feature, .scard, .srow, .bk, .ticket') : null;
+  if (!card) return;
+  if (e.pointerType !== 'mouse' && !reduceMotion && !card.classList.contains('srow')) { pressEl = card; tiltTo(card, e, .7); card.classList.add('pressing'); }
+  const v = card.dataset.v || '';
+  if (v.startsWith('session:')) {
+    clearTimeout(lpT); lp0 = { x: e.clientX, y: e.clientY };
+    lpT = setTimeout(() => { swallowClick = true; haptic(14); lp0 = null; if (pressEl) { pressEl.classList.remove('pressing'); untilt(pressEl); pressEl = null; } openCtx(v.split(':')[1]); }, 480);
+  }
+}, { passive: true });
+document.addEventListener('pointermove', (e) => {
+  if (lp0 && Math.hypot(e.clientX - lp0.x, e.clientY - lp0.y) > 10) { clearTimeout(lpT); lp0 = null; }
+  if (pressEl && e.pointerType !== 'mouse') tiltTo(pressEl, e, .7);
+}, { passive: true });
+const release = () => { clearTimeout(lpT); lp0 = null; if (pressEl) { pressEl.classList.remove('pressing'); untilt(pressEl); pressEl = null; } };
+const lift = () => { release(); if (swallowClick) setTimeout(() => { swallowClick = false; }, 80); };
+document.addEventListener('pointerup', lift, { passive: true });
+document.addEventListener('pointercancel', lift, { passive: true });
+document.addEventListener('click', (e) => { if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
+function openCtx(id) {
+  const s = byId[id], h = HOSTS[s.host], first = h.name.split(' ')[0], fav = state.follows.includes(s.host);
+  const items = [
+    ['book', isBooked(id) ? 'View ticket' : 'Book a seat', 'calendar'],
+    ['follow', fav ? `Unfollow ${first}` : `Follow ${first}`, fav ? 'heartF' : 'heart', fav],
+    ['chat', `Message ${first}`, 'message'],
+    ['map', 'Show on map', 'explore'],
+    ['share', 'Share', 'share']
+  ];
+  const c = document.getElementById('ctx');
+  c.innerHTML = `<div class="ctx-bg" data-act="ctx" data-v="close"></div>
+    <div class="ctx-card">${art(s)}<div class="ctx-info"><div class="when">${when(s)}</div><h3>${esc(s.title)}</h3><div class="host-line">${ic('verified', 'xs vf')}<span>${esc(h.name)} · ${dist(s)} km · ${inr(s.price)}</span></div></div></div>
+    <div class="ctx-menu glass strong">${items.map(([k, t, i, on]) => `<button class="ctx-item ${on ? 'on' : ''}" data-act="ctx" data-v="${k}:${id}"><span>${esc(t)}</span>${ic(i)}</button>`).join('')}</div>`;
+  void c.offsetWidth; c.classList.add('open');
+}
+function closeCtx() { document.getElementById('ctx').classList.remove('open'); }
+function ctxAction(v) {
+  const [k, id] = v.split(':'); closeCtx();
+  if (k === 'close') return;
+  const s = byId[id];
+  if (k === 'book') {
+    const b = state.bookings.find(x => x.sid === id && !x.past);
+    if (b) { go('booking:' + b.id); return; }
+    go('session:' + id); setTimeout(() => openSheet('book:' + id), 650);
+  }
+  if (k === 'follow') {
+    const i = state.follows.indexOf(s.host);
+    if (i >= 0) { state.follows.splice(i, 1); toast(`Unfollowed ${HOSTS[s.host].name}`, 'heart'); } else { state.follows.push(s.host); toast(`Following ${HOSTS[s.host].name}`, 'heartF'); }
+    save(); refresh(); haptic(8);
+  }
+  if (k === 'chat') go('chat:' + s.host);
+  if (k === 'map') { ui.exMode = 'map'; ui.f = {}; ui.cat = null; ui.q = ''; ui.pin = id; ui.pinAnim = true; setTab('explore'); }
+  if (k === 'share') {
+    const url = 'https://skillswap.app/s/' + id;
+    const copy = () => { try { navigator.clipboard.writeText(url).then(() => toast('Link copied', 'share'), () => toast(url, 'share')); } catch (err) { toast(url, 'share'); } };
+    if (navigator.share) navigator.share({ title: s.title, text: `${s.title} with ${HOSTS[s.host].name} on SkillSwap`, url }).catch((err) => { if (!err || err.name !== 'AbortError') copy(); });
+    else copy();
+  }
+}
+
+/* =================== Tilt =================== */
+let tiltEl = null;
+const untilt = (el) => { el.classList.remove('tilting'); ['--rx', '--ry', '--px', '--py'].forEach(k => el.style.removeProperty(k)); };
+document.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || reduceMotion) return;
+  const el = e.target.closest ? e.target.closest('.feature, .scard, .bk, .ticket') : null;
+  if (tiltEl && tiltEl !== el) untilt(tiltEl);
+  tiltEl = el; if (!el) return;
+  const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+  el.style.setProperty('--rx', (-py * 3).toFixed(2) + 'deg'); el.style.setProperty('--ry', (px * 4).toFixed(2) + 'deg');
+  el.style.setProperty('--px', px.toFixed(3)); el.style.setProperty('--py', py.toFixed(3));
+  el.classList.add('tilting');
+}, { passive: true });
+document.addEventListener('pointerleave', () => { if (tiltEl) untilt(tiltEl); tiltEl = null; }, true);
+
+/* =================== Boot =================== */
+document.getElementById('panelMark').innerHTML = LOGO;
+document.getElementById('splashMark').innerHTML = logoDraw();
+const tick = () => { const d = new Date(); document.getElementById('clock').textContent = `${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, '0')}`; };
+tick(); setInterval(tick, 30000);
+const splash = document.getElementById('splash');
+const SPLASH = reduceMotion ? 0 : 1600;
+if (!SPLASH) splash.remove();
+else setTimeout(() => { splash.classList.add('out'); syncStatus(); setTimeout(() => { splash.remove(); syncStatus(); }, 800); }, SPLASH);
+bootDelay = SPLASH;
+const start = location.hash.slice(1);
+setTab(ROOTS[start] ? start : 'discover');
+if (!state.onboarded) setTimeout(openOnboarding, Math.max(0, SPLASH - 150));
+else if (!state.seenBanner) setTimeout(showBanner, 2200 + SPLASH);
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
