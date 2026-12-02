@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#161A27" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SkillSwap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,20 +17,56 @@
 /* Full-screen phone app: run edge to edge, clear the notch and home indicator */
 html, body { height: 100%; overscroll-behavior: none; }
 body { touch-action: manipulation; }
+/* --sat / --sab are the top and bottom safe areas. They default to what iOS reports and are corrected by the
+   script below when iOS gets them wrong. Every selector starts with "html" so it outranks the app's own rules,
+   which come later in the page. */
 @media (max-width: 979.98px), (max-height: 699.98px) {
-  :root { --sb: env(safe-area-inset-top, 0px); }
-  body { background: var(--bg); overflow: hidden; }
-  .tabbar, .buybar, .composer { bottom: max(16px, env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); }
-  .sheet { bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 6px)); }
-  .scroll { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
-  .view.notabs .scroll { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
-  .onb-step { padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
-  .banner { top: calc(var(--sb) + 4px); }
+  html:root { --sb: var(--sat, env(safe-area-inset-top, 0px)); }
+  html body { background: var(--bg); overflow: hidden; }
+  html body .tabbar, html body .buybar, html body .composer { bottom: max(16px, var(--sab, env(safe-area-inset-bottom, 0px))); left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); }
+  html body .sheet { bottom: max(8px, calc(var(--sab, env(safe-area-inset-bottom, 0px)) - 6px)); }
+  html body .scroll { padding-bottom: calc(112px + var(--sab, env(safe-area-inset-bottom, 0px))); }
+  html body .view.notabs .scroll { padding-bottom: calc(120px + var(--sab, env(safe-area-inset-bottom, 0px))); }
+  html body .view.hero .scroll { padding-top: 0; }
+  html body .onb-step { padding-bottom: max(24px, var(--sab, env(safe-area-inset-bottom, 0px))); }
+  html body .banner { top: calc(var(--sb) + 4px); }
 }
-/* Home-screen app on iPhone: the standard (non-translucent) status bar is used on purpose. With the
-   see-through style, iOS sized the app as if the status bar sat above it but drew it from the very top,
-   so content slid under the clock and the bottom of the screen was never painted. */
+/* iPhone home-screen app: iOS can size the page as the screen minus the status bar while drawing it from the
+   very top, and report no safe area. Then the page is extended to the real screen height (normal flow, not
+   position: fixed, which iOS clips) and the status bar gets its own strip at the top. */
+html.fit-fix { height: var(--app-h, 100%); overflow: hidden; }
+html.fit-fix body { height: 100%; overflow: hidden; }
 </style>
+<script>
+(function () {
+  var root = document.documentElement;
+  function apply(screenH, innerH, envTop, envBot) {
+    var gap = Math.max(0, Math.round(screenH - innerH));
+    var notched = envTop > 20 || gap > 20;
+    if (gap > 20) { root.classList.add('fit-fix'); root.style.setProperty('--app-h', (innerH + gap) + 'px'); }
+    else { root.classList.remove('fit-fix'); root.style.removeProperty('--app-h'); }
+    root.style.setProperty('--sat', Math.max(envTop, gap > 20 ? gap : 0) + 'px');
+    root.style.setProperty('--sab', (envBot > 0 ? envBot : notched ? 34 : 0) + 'px');
+    return { gap: gap, top: root.style.getPropertyValue('--sat'), bottom: root.style.getPropertyValue('--sab'), height: root.style.getPropertyValue('--app-h') || 'auto' };
+  }
+  window.__skillswapFit = apply; /* kept for testing */
+  if (window.navigator.standalone !== true) return; /* iPhone home-screen app only */
+  function measure() {
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+    root.appendChild(probe);
+    var cs = getComputedStyle(probe), envTop = parseFloat(cs.paddingTop) || 0, envBot = parseFloat(cs.paddingBottom) || 0;
+    root.removeChild(probe);
+    var portrait = window.innerHeight >= window.innerWidth;
+    var screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    apply(screenH, window.innerHeight, envTop, envBot);
+  }
+  measure();
+  window.addEventListener('resize', measure);
+  window.addEventListener('orientationchange', function () { setTimeout(measure, 300); });
+  window.addEventListener('pageshow', measure);
+})();
+</script>
 <title>SkillSwap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
